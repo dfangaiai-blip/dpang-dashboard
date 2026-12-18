@@ -32,6 +32,7 @@ h1,h2,h3,p{margin:0}
 .hero-side .upd{font-size:12px;opacity:.95;text-align:right}.hero-side .upd b{font-weight:700}
 .hbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .hbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid #ffffff80;border-radius:999px;padding:7px 13px;background:transparent;color:#fff;font-size:12.5px;font-weight:700}
+.hbtn[hidden]{display:none!important}
 .hbtn.solid{background:#fff;color:var(--green);border-color:#fff}
 .hbtn:hover{background:#ffffff1f;text-decoration:none}.hbtn.solid:hover{background:#f0fbf4}
 .hbtn select{background:transparent;border:0;color:inherit;font-weight:700;padding:0 2px;cursor:pointer}
@@ -244,6 +245,7 @@ body.edit .editbar{display:flex}
         <a class="hbtn" id="sheetLink" href="#" target="_blank" rel="noopener" hidden><svg class="ico"><use href="#i-sheet"/></svg>원본 시트</a>
         <button class="hbtn" id="editBtn" type="button" hidden>✎ 편집 모드</button>
         <button class="hbtn" id="refreshBtn" type="button"><svg class="ico"><use href="#i-refresh"/></svg>새로고침</button>
+        <button class="hbtn" id="saveBtn" type="button" hidden title="지금 화면을 데이터째로 HTML 파일 하나에 담아 내려받아요 (Flow 등에 올리기용)">⤓ HTML 파일로 저장</button>
       </div>
     </div>
   </section>
@@ -323,10 +325,12 @@ var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, f
 var ico = function (n) { return '<svg class="ico"><use href="#i-' + n + '"/></svg>'; };
 var safeUrl = function (u) { return /^https?:\/\//i.test(u || '') ? u : ''; };
 var DAY = 864e5;
+function nowT() { return window.__SNAPSHOT__ ? new Date(window.__SNAPSHOT__.savedAt) : new Date(); }
 
 /* ---------- 불러오기 ---------- */
 function load() {
   setConn('', '불러오는 중');
+  if (window.__SNAPSHOT__ && window.__SNAPSHOT__.cohort && !state.cohort) state.cohort = window.__SNAPSHOT__.cohort;
   if (window.__PREVIEW__) { onData(window.__PREVIEW__); return; }
   if (window.google && google.script && google.script.run) {
     google.script.run.withSuccessHandler(onData).withFailureHandler(function (e) { onError(e && e.message || e); }).getData();
@@ -350,6 +354,13 @@ function onData(d) {
   $('updated').textContent = fmtTime(d.updatedAt);
   setConn(state.demo ? '' : 'live', state.demo ? '예시 데이터' : '구글시트 연결됨');
   $('editBtn').hidden = !d.editable;
+  var snap = window.__SNAPSHOT__;
+  $('saveBtn').hidden = !!(snap || state.demo);
+  if (snap) {
+    setConn('', '저장본 · ' + fmtTime(snap.savedAt) + ' 기준');
+    $('updated').textContent = fmtTime(snap.savedAt);
+    $('refreshBtn').hidden = true; $('editBtn').hidden = true;
+  }
   render();
   if (state.code && d.editable && !state.edit) setEdit(true);
 }
@@ -371,7 +382,7 @@ function shortTitle(m) {
 }
 function handleOf(v) { return /^[A-Za-z0-9._]{1,30}$/.test(v || '') ? v : ''; }
 function prepare(c) {
-  var now = new Date();
+  var now = nowT();
   var missions = (c.missions || []).map(function (m, i) {
     var start = ymd(m.start), end = ymd(m.end, true), st;
     if (!end) st = 'nodate';
@@ -452,8 +463,8 @@ function render() {
     var pct = pool ? Math.round(n / pool * 100) : 0;
     var tag = '';
     if (m.st === 'ended') tag = n < pool ? '<span class="tag over">마감 · 미제출 ' + (pool - n) + '명</span>' : '<span class="tag end">마감 · 모두 제출</span>';
-    else if (m.st === 'live') { var dd = Math.ceil((m.end - new Date()) / DAY); tag = '<span class="tag live">진행 중 · ' + (dd <= 0 ? '오늘 마감' : 'D-' + dd) + '</span>'; }
-    else if (m.st === 'soon') { var ds = Math.ceil((m.start - new Date()) / DAY); tag = '<span class="tag soon">' + ds + '일 뒤 시작</span>'; }
+    else if (m.st === 'live') { var dd = Math.ceil((m.end - nowT()) / DAY); tag = '<span class="tag live">진행 중 · ' + (dd <= 0 ? '오늘 마감' : 'D-' + dd) + '</span>'; }
+    else if (m.st === 'soon') { var ds = Math.ceil((m.start - nowT()) / DAY); tag = '<span class="tag soon">' + ds + '일 뒤 시작</span>'; }
     else tag = '<span class="tag end">기간 미기재</span>';
     var per = m.start && m.end ? md(m.start) + ' ~ ' + md(m.end) : (m.period || '');
     return '<button type="button" class="ms ' + m.st + (state.focus === m.i ? ' on' : '') + '" data-ms="' + m.i + '">' +
@@ -625,6 +636,38 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide
 /* ---------- 이벤트 ---------- */
 $('cohortSel').addEventListener('change', function (e) { state.cohort = e.target.value; state.focus = null; render(); });
 $('refreshBtn').addEventListener('click', load);
+$('saveBtn').addEventListener('click', saveSnapshot);
+
+/* ---------- HTML 파일로 저장 (데이터를 파일 안에 넣은 정적 저장본) ---------- */
+function saveSnapshot() {
+  if (!state.data) return;
+  if (state.edit) setEdit(false);
+  hidePop(); hideEd();
+  var data = JSON.parse(JSON.stringify(state.data)); data.editable = false;
+  var now = new Date();
+  var root = document.documentElement.cloneNode(true);
+  root.querySelectorAll('.toast').forEach(function (n) { n.remove(); });
+  var body = root.querySelector('body'); body.classList.remove('edit');
+  ['refreshBtn', 'editBtn', 'saveBtn'].forEach(function (id) { var n = root.querySelector('#' + id); if (n) n.hidden = true; });
+  var ct = root.querySelector('#connText'); if (ct) ct.textContent = '저장본 · ' + fmtTime(now.toISOString()) + ' 기준';
+  var cd = root.querySelector('#connDot'); if (cd) cd.className = 'dot';
+  var q = root.querySelector('#q'); if (q) q.setAttribute('value', state.q || '');
+  var srt = root.querySelector('#sort'); if (srt) srt.querySelectorAll('option').forEach(function (o) { if (o.value === state.sort) o.setAttribute('selected', ''); else o.removeAttribute('selected'); });
+  var json = JSON.stringify(data).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+  var meta = JSON.stringify({ savedAt: now.toISOString(), cohort: state.cohort });
+  var inj = document.createElement('script');
+  inj.textContent = '\nwindow.__SNAPSHOT__ = ' + meta + ';\nwindow.__PREVIEW__ = ' + json + ';\n';
+  var main = body.querySelector('script');
+  body.insertBefore(inj, main);
+  var html = '<!doctype html>\n' + root.outerHTML;
+  var cn = (String(state.cohort || '').match(/\d+/) || [''])[0];
+  var name = 'dpang-supporters-' + (cn ? cn + 'gi-' : '') + now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate()) + '.html';
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+  a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  toast('HTML 파일을 내려받았어요: ' + name);
+}
 $('q').addEventListener('input', function (e) { state.q = e.target.value; renderMembers(state.C); });
 $('sort').addEventListener('change', function (e) { state.sort = e.target.value; renderMembers(state.C); });
 function segBind(attr, key, after) {
