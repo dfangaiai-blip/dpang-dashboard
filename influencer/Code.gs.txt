@@ -1,0 +1,71 @@
+/**
+ * 디팡 인플루언서 대시보드 저장소
+ * 이 스프레드시트에 "대시보드DB" 탭을 만들고, 대시보드가 여기서 읽고 씁니다.
+ * 배포: 배포 > 새 배포 > 유형 "웹 앱" > 실행 사용자 "나" > 액세스 권한 "모든 사용자"
+ */
+const SHEET = '대시보드DB';
+const COLS = ['id','name','handle','platform','followers','category','status','product','amount','date','url','review','contact','memo','brand','created','updated'];
+
+function sheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let s = ss.getSheetByName(SHEET);
+  if (!s) {
+    s = ss.insertSheet(SHEET);
+    s.getRange(1, 1, s.getMaxRows(), COLS.length).setNumberFormat('@'); // 날짜·숫자 자동 변환 방지
+    s.getRange(1, 1, 1, COLS.length).setValues([COLS]).setFontWeight('bold');
+    s.setFrozenRows(1);
+  }
+  return s;
+}
+
+function json_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet() {
+  const s = sheet_();
+  const v = s.getDataRange().getDisplayValues();
+  const head = v.shift();
+  const rows = v.filter(r => r[0]).map(r => {
+    const o = {};
+    head.forEach((k, i) => o[k] = r[i]);
+    return o;
+  });
+  return json_({ ok: true, rows: rows });
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const b = JSON.parse(e.postData.contents);
+    const s = sheet_();
+    const last = s.getLastRow();
+    const ids = last > 1 ? s.getRange(2, 1, last - 1, 1).getDisplayValues().map(r => String(r[0])) : [];
+    const toRow = r => COLS.map(k => r[k] === undefined || r[k] === null ? '' : String(r[k]));
+
+    if (b.op === 'upsert' || b.op === 'bulk') {
+      const list = b.op === 'bulk' ? b.rows : [b.row];
+      const fresh = [];
+      list.forEach(r => {
+        const i = ids.indexOf(String(r.id));
+        if (i >= 0) s.getRange(i + 2, 1, 1, COLS.length).setValues([toRow(r)]);
+        else { fresh.push(toRow(r)); ids.push(String(r.id)); }
+      });
+      if (fresh.length) {
+        const start = s.getLastRow() + 1;
+        s.getRange(start, 1, fresh.length, COLS.length).setNumberFormat('@').setValues(fresh);
+      }
+    } else if (b.op === 'delete') {
+      const i = ids.indexOf(String(b.id));
+      if (i >= 0) s.deleteRow(i + 2);
+    } else {
+      return json_({ ok: false, error: '알 수 없는 요청' });
+    }
+    return json_({ ok: true });
+  } catch (err) {
+    return json_({ ok: false, error: String(err) });
+  } finally {
+    lock.releaseLock();
+  }
+}
