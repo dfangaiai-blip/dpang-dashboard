@@ -238,6 +238,8 @@ main.wrap{margin-left:var(--side);margin-right:0;max-width:1340px}
   main.wrap{margin-left:0;max-width:none}
 }
 @media print{.side-nav,.top,.dim{display:none!important}main.wrap{margin-left:0}}
+.topr{display:flex;align-items:center;gap:8px}.topr .btn{height:32px;font-size:12.5px}
+@media (max-width:640px){#saveBtn{display:none}}
 /* ===== 인플루언서 관리 (같은 화면 안에) ===== */
 body.inf main.wrap{padding:0;max-width:none}
 .inf-view iframe{display:block;width:100%;height:calc(100vh - var(--head));border:0;background:var(--bg)}
@@ -382,7 +384,7 @@ body:not(.docedit) .edonly{display:none!important}
 
 <header class="top"><div class="wrap">
   <div class="lft"><button type="button" class="menu-btn" id="menuBtn" aria-label="전체 메뉴 열기" aria-controls="sideNav" aria-expanded="false"><i></i><i></i><i></i></button><div class="brand"><div class="logo">d</div><div><b>dfang</b><small>운영 데스크 · 서포터즈·인플루언서</small></div></div></div>
-  <span class="pill"><i class="dot" id="connDot"></i><span id="connText">불러오는 중</span></span>
+  <div class="topr"><button type="button" class="btn" id="saveBtn" hidden title="지금 내용을 파일 하나에 담아 내려받아요. Flow·카톡으로 보내도 누구나 열 수 있어요.">⤓ 공유용 HTML 저장</button><span class="pill"><i class="dot" id="connDot"></i><span id="connText">불러오는 중</span></span></div>
 </div></header>
 
 <aside class="side-nav" id="sideNav" aria-label="전체 메뉴">
@@ -617,6 +619,14 @@ function nowT() { return window.__SNAPSHOT__ ? new Date(window.__SNAPSHOT__.save
 function load() {
   setConn('', '불러오는 중');
   if (window.__SNAPSHOT__ && window.__SNAPSHOT__.cohort && !state.cohort) state.cohort = window.__SNAPSHOT__.cohort;
+  if (window.__SNAPSHOT__ && API_URL) {
+    var done = false, useSnap = function () { if (done) return; done = true; onData(window.__PREVIEW__); };
+    setTimeout(useSnap, 7000);
+    fetch(API_URL + '?format=json&t=' + Date.now(), { credentials: 'omit' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (d) { if (done) return; done = true; window.__SNAPSHOT__ = null; window.__PREVIEW__ = null; onData(d); }, useSnap);
+    return;
+  }
   if (window.__PREVIEW__) { onData(window.__PREVIEW__); return; }
   if (window.google && google.script && google.script.run) {
     google.script.run.withSuccessHandler(onData).withFailureHandler(function (e) { onError(e && e.message || e); }).getData();
@@ -646,6 +656,7 @@ function onData(d) {
     $('updated').textContent = fmtTime(snap.savedAt);
     $('refreshBtn').hidden = true; $('editBtn').hidden = true;
   }
+  $('saveBtn').hidden = !!(snap || state.demo);
   render();
   if (state.code && d.editable && !state.edit) setEdit(true);
 }
@@ -1151,6 +1162,7 @@ function mondayOf(d) { return addDays(d, -((d.getDay() + 6) % 7)); }
 function calApi(action, arg) {
   return new Promise(function (res, rej) {
     var fnName = { list: 'calList', save: 'calSave', del: 'calDelete' }[action];
+    if (window.__SNAPSHOT__) return action === 'list' ? res({ items: window.__SNAPSHOT__.cal || [] }) : rej(new Error('공유용 저장본에서는 고칠 수 없어요. 대시보드 링크에서 해 주세요.'));
     if (window.google && google.script && google.script.run) {
       google.script.run.withSuccessHandler(res).withFailureHandler(function (e) { rej(new Error(e && e.message || e)); })[fnName](arg || {});
       return;
@@ -1360,6 +1372,7 @@ function calMigrate(btn) {
 /* ---------- 운영 데스크 공통 저장 (Apps Script) ---------- */
 function deskApi(fn, arg) {
   return new Promise(function (res, rej) {
+    if (window.__SNAPSHOT__) { var S = window.__SNAPSHOT__; if (fn === 'docList') return res({ items: S.docs || [] }); if (fn === 'calList') return res({ items: S.cal || [] }); return rej(new Error('공유용 저장본에서는 볼 수 없거나 고칠 수 없어요. 대시보드 링크에서 해 주세요.')); }
     if (window.google && google.script && google.script.run) {
       google.script.run.withSuccessHandler(res).withFailureHandler(function (e) { rej(new Error(e && e.message || e)); })[fn](arg || {});
       return;
@@ -1446,7 +1459,7 @@ function docSeed(kind) {
 }
 function docCoh(kind) { return kind === 'guide' ? DOC.gname : state.cohort; }
 function docLocal() { try { return JSON.parse(localStorage.getItem(DOC.LS) || '[]'); } catch (e) { return []; } }
-function docCanEdit() { return DOC.mode === 'local' || !!state.code || !!(window.google && google.script && google.script.run); }
+function docCanEdit() { if (window.__SNAPSHOT__) return false; return DOC.mode === 'local' || !!state.code || !!(window.google && google.script && google.script.run); }
 function docLoad(kind) {
   if (DOC.all || DOC.loading) return;
   DOC.loading = true;
@@ -1623,6 +1636,7 @@ function costLoad() {
   }).then(function () { COST.loading = false; costRender(); });
 }
 function costRender() {
+  if (window.__SNAPSHOT__) { $('costMain').hidden = true; $('costLock').hidden = true; $('costNotice').innerHTML = '<div class="notice">공유용 저장본에는 마케팅 비용이 들어 있지 않아요. 대시보드 링크에서 편집 코드를 넣고 확인해 주세요.</div>'; return; }
   var locked = !state.code && !(window.google && google.script && google.script.run);
   $('costLock').hidden = !locked;
   if (locked) { $('costMain').hidden = true; return; }
@@ -1709,6 +1723,39 @@ $('kfDel').addEventListener('click', function () {
     $('kfDel').disabled = false; COST.data.extras = COST.data.extras.filter(function (x) { return x.id !== r.id; }); $('costBg').hidden = true; costRender(); toast(r.base ? '시트 값으로 되돌렸어요' : '삭제했어요');
   }, function (er) { $('kfDel').disabled = false; $('kfErr').textContent = er.message; });
 });
+
+/* ---------- 공유용 HTML 저장 (데이터를 파일 안에 넣은 저장본) ---------- */
+function saveSnapshot() {
+  if (!state.data) return;
+  var btn = $('saveBtn'); btn.disabled = true; btn.textContent = '저장 중…';
+  var calP = deskApi('calList').then(function (d) { return d.items || []; }, function () { return CAL.items || []; });
+  var docP = deskApi('docList').then(function (d) { return d.items || []; }, function () { return DOC.all || []; });
+  Promise.all([calP, docP]).then(function (r) {
+    if (state.edit) setEdit(false);
+    hidePop(); hideEd();
+    var data = JSON.parse(JSON.stringify(state.data)); data.editable = false;
+    var now = new Date();
+    var root = document.documentElement.cloneNode(true);
+    root.querySelectorAll('.toast,.modal-bg:not([hidden])').forEach(function (n) { if (n.classList.contains('toast')) n.remove(); else n.hidden = true; });
+    var body = root.querySelector('body'); body.className = '';
+    ['refreshBtn', 'editBtn', 'saveBtn'].forEach(function (id) { var n = root.querySelector('#' + id); if (n) n.hidden = true; });
+    var fr = root.querySelector('#infFrame'); if (fr) fr.removeAttribute('src');
+    var ct = root.querySelector('#connText'); if (ct) ct.textContent = '저장본 · ' + fmtTime(now.toISOString()) + ' 기준';
+    var safe = function (o) { return JSON.stringify(o).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029'); };
+    var inj = document.createElement('script');
+    inj.textContent = '\nwindow.__SNAPSHOT__ = ' + safe({ savedAt: now.toISOString(), cohort: state.cohort, cal: r[0], docs: r[1] }) + ';\nwindow.__PREVIEW__ = ' + safe(data) + ';\n';
+    var main = body.querySelector('script:not([src])');
+    body.insertBefore(inj, main);
+    var html = '<!doctype html>\n' + root.outerHTML.split("var INF_URL = 'influencer/" + "index.html';").join("var INF_URL = 'https://dfangaiai-blip.github.io/dpang-dashboard/influencer/index.html';");
+    var name = 'dfang-운영데스크-' + now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate()) + '.html';
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+    a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    toast('내려받았어요: ' + name);
+  }).then(function () { btn.disabled = false; btn.textContent = '⤓ 공유용 HTML 저장'; });
+}
+$('saveBtn').addEventListener('click', saveSnapshot);
 
 /* ---------- 왼쪽 메뉴 ---------- */
 var INF_URL = 'influencer/index.html';
