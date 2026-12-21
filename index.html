@@ -298,6 +298,9 @@ body.inf main.wrap{padding:0;max-width:none}
 .calm-meta{font-size:11.5px;color:var(--faint);min-height:4px}
 @media (max-width:760px){.cday{min-height:78px;padding:4px 3px}.cev{font-size:10.5px;padding:2px 4px}.cev .ch{display:none}.cal-filters .search{min-width:0;flex-basis:100%}.cal-body{overflow-x:auto}.cgrid.weekg{min-width:720px}}
 /* ===== 가이드라인 문서 ===== */
+.gtabs{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
+.gtabs button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 16px;font-size:14px;font-weight:800;color:var(--muted)}
+.gtabs button.on{background:var(--green);border-color:var(--green);color:#fff}
 [data-bar="guide"]{position:sticky;top:var(--head);z-index:5;background:var(--bg);padding:10px 0;margin:4px 0 6px}
 .gdoc{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:clamp(20px,3.5vw,44px);max-width:960px}
 .gdoc .ghead{padding-bottom:18px;border-bottom:2px solid var(--mint2);margin-bottom:8px}
@@ -492,7 +495,8 @@ body:not(.docedit) .edonly{display:none!important}
 </div>
 <div class="view" id="v-guide" hidden>
   <div class="crumb">운영 데스크 › 서포터즈 › <b>가이드라인</b></div>
-  <section class="hero"><div><div class="eb">dfang 운영 데스크</div><h1>서포터즈 가이드라인</h1><p>서포터즈에게 공유하는 협찬 콘텐츠 가이드</p></div></section>
+  <section class="hero"><div><div class="eb">dfang 운영 데스크</div><h1>서포터즈 가이드라인</h1><p>제품별 협찬 콘텐츠 가이드 (커스텀매트 · 러그매트)</p></div></section>
+  <div class="gtabs" id="gtabs" role="tablist"></div>
   <div class="docbar" data-bar="guide"></div>
   <div id="docs-guide"></div>
 </div>
@@ -1424,9 +1428,10 @@ function renderMembersInfo() {
 }
 
 /* ---------- 안내 메세지 · 가이드라인 ---------- */
-var DOC = { all: null, mode: null, dirty: false, work: {}, LS: 'dpangDocs', loading: false };
+var DOC = { gname: '커스텀매트', all: null, mode: null, dirty: false, work: {}, LS: 'dpangDocs', loading: false };
 var GUIDE_TAGS = ['공통', '커스텀매트', '러그매트', '인스타그램', '블로그·카페', '기타'];
-var GUIDE_SEED = [{"tag": "head", "title": "{기수} 서포터즈 협찬 콘텐츠 가이드", "body": "콘텐츠 구성과 편집은 크리에이터님의 스타일에 맞게 자유롭게 제작해 주세요.\n아래 소구 포인트 중 실제로 공감되는 내용 3~4가지를 골라 자연스럽게 담아 주시면 됩니다. 모든 내용을 전부 언급하실 필요는 없습니다."}, {"tag": "커스텀매트", "title": "커스텀매트 · 제품 소개", "body": "제품명: 디팡 커스텀매트\n상세페이지: https://brand.naver.com/dfang/products/13521649420\n\n우리 집 공간에 맞춰 10cm 단위로 길이를 선택할 수 있는 반려동물용 커스텀매트입니다.\n미끄러운 바닥에서 댕냥이가 보다 안정적으로 생활할 수 있도록 도와주며, 거실·복도·주방 등 필요한 공간에 맞춰 깔끔하게 설치할 수 있습니다."}, {"tag": "커스텀매트", "title": "커스텀매트 · 콘텐츠 제작 규격", "body": "콘텐츠는 사전에 협의된 유형과 수량에 따라 제작해 주세요.\n\n[릴스]\n· 수량: 릴스 1건\n· 분량: 20~40초 (더 길어도 무방)\n· 화면 비율: 세로형 9:16\n· 권장 화질: 1080×1920px 이상\n· 원본 전달: 고화질 원본 영상\n\n[피드]\n· 수량: 피드 1건\n· 분량: 사진 10장 이상\n· 화면 비율: 세로형 4:5 권장\n· 권장 화질: 1080px 이상\n· 원본 전달: 고화질 원본 사진\n\n릴스 제작 시\n· 매트가 필요했던 이유부터 설치 후 달라진 일상까지 자연스럽게 연결해 주세요.\n· 매트와 댕냥이가 함께 보이는 장면을 포함해 주세요.\n· 저작권 및 상업적 이용에 문제가 없는 음원·폰트·효과를 사용해 주세요.\n· 편집 앱 워터마크가 노출되는 템플릿은 지양해 주세요.\n\n피드 제작 시\n· 첫 번째 사진은 설치된 매트와 댕냥이가 한눈에 보이는 사진으로 등록해 주세요.\n· 동일한 구도만 반복하지 않고 전체·중간·클로즈업 구도를 다양하게 구성해 주세요. (한 곳에서 연속 촬영한 사진 지양)\n· 제품의 실제 컬러가 지나치게 달라지지 않도록 자연스럽게 보정해 주세요.\n· 본문에는 매트가 필요했던 이유와 실제 사용 후기를 자연스럽게 작성해 주세요."}, {"tag": "커스텀매트", "title": "커스텀매트 · 콘텐츠 방향과 추천 흐름", "body": "제품의 기능을 나열하기보다, 댕냥이와 함께 생활하며 매트가 필요했던 이유와 설치 후 달라진 일상을 자연스럽게 보여 주세요.\n\n추천 흐름\n1. 매트가 필요했던 이유\n   - 기존 바닥이나 매트에서 느꼈던 불편함\n2. 공간 측정과 주문 방법\n   - 설치 공간 실측\n   - Fit 시뮬레이터 활용: 상세페이지 상단의 Fit 시뮬레이터에 실측한 치수를 입력하고, 공간에 맞는 사이즈를 확인하는 과정을 소개해 주세요. 화면 캡처나 화면 녹화를 활용하면 이해하기 쉽습니다.\n   - 옵션 및 주문 수량 선택: 원하는 컬러와 매트 폭을 선택한 뒤, 필요한 길이에 맞춰 주문 수량을 설정하는 방법을 보여 주세요. 길이 10cm당 수량 1개로, 실제 설치한 공간의 사이즈를 예시로 설명해 주세요.\n     예: 폭 140cm × 길이 300cm 주문 시, 폭 140cm 옵션 선택 후 수량 30개 설정\n   - 별도 재단이 필요한 경우: 주문 전 상담을 통해 재단 가능 여부와 요청 방법을 확인해 주세요.\n3. 설치 과정과 전후 비교\n   - 설치 전과 같은 구도로 촬영한 변화\n4. 실제 사용 모습과 소감\n   - 매트 위에서 생활하는 댕냥이와 보호자의 후기\n\n릴스 콘텐츠 참고 예시 (영상 흐름과 촬영 구도 참고용, 평소 스타일대로 자유롭게 제작해 주세요)\n· https://www.instagram.com/reel/DawtSAiv2g7/\n· https://www.instagram.com/reel/Da0AxR4hPHW/\n· https://www.instagram.com/reel/DeydZHMtmvV/"}, {"tag": "커스텀매트", "title": "커스텀매트 · 소구 포인트", "body": "아래 내용 중 3~4가지를 골라 자연스럽게 담아 주세요.\n\n1. 10cm 단위 커스텀\n필요한 길이에 맞춰 주문할 수 있어 거실과 복도 등 애매한 공간에도 깔끔하게 설치할 수 있습니다.\n\n2. 미끄럼 부담 완화\n마루나 대리석처럼 미끄러운 바닥에서 댕냥이가 보다 안정적으로 움직일 수 있도록 도와줍니다.\n\n3. 편안한 쿠션감\n적당한 두께와 쿠션감으로 댕냥이가 안심하고 걷고 뛰거나, 편안하게 쉴 수 있는 생활 공간을 만들어 줍니다.\n\n4. 간편한 오염 관리\n물이나 침, 배변 실수 등 생활 오염이 생겨도 간편하게 닦아낼 수 있습니다.\n\n5. 자연스러운 컬러\n밝고 자연스러운 컬러로 거실과 복도 인테리어에 부담 없이 어울립니다."}, {"tag": "커스텀매트", "title": "커스텀매트 · 필수 안내사항", "body": "☐ 제품명 \"디팡 커스텀매트\"를 콘텐츠 또는 본문에 작성해 주세요.\n☐ 제품 전체와 설치된 공간이 보이는 장면을 포함해 주세요.\n☐ 댕냥이가 매트 위에서 실제로 생활하는 모습을 포함해 주세요.\n☐ 업로드 시 디팡 공식 계정 @dfanglife 를 공동작업자로 초대해 주세요.\n☐ 권장 해시태그\n#광고 #제품협찬 #디팡 #디팡매트 #디팡커스텀매트 #강아지매트 #강아지매트추천 #반려견매트 #애견매트 #강아지미끄럼방지매트"}, {"tag": "러그매트", "title": "러그매트 · 제품 소개와 핵심 메시지", "body": "※ 러그매트는 릴스 콘텐츠 전용입니다.\n\n제품명: 디팡 러그매트\n상세페이지: https://brand.naver.com/dfang/products/691428905\n\n디팡 러그매트는 반려동물과 함께하는 공간에 깔아 사용하는 러그형 매트입니다. 기존보다 다양한 사이즈가 출시되어, 집 구조와 반려동물의 생활 동선에 맞춰 고를 수 있습니다. 콘텐츠에는 실제 제공받은 제품의 색상과 사이즈를 정확히 소개해 주세요.\n\n콘텐츠 핵심 메시지\n기존보다 다양해진 사이즈로, 우리 집 공간과 반려동물의 동선에 맞게 고를 수 있는 러그매트"}, {"tag": "러그매트", "title": "러그매트 · 첫 문장 후킹 포인트와 담을 내용", "body": "첫 문장 후킹 포인트 (콘텐츠 분위기에 맞게 골라 활용해 주세요)\n· \"러그매트, 크기 때문에 망설였다면 이번엔 사이즈부터 골라보세요.\"\n· \"우리 집에 딱 맞는 러그매트, 이제 더 다양한 사이즈로 만나볼 수 있어요.\"\n· \"거실 전체가 아니어도 괜찮아요. 필요한 공간에 맞는 사이즈를 골라보세요.\"\n· \"소파 앞부터 복도까지, 우리 집 동선에 맞춰 고르는 러그매트.\"\n\n콘텐츠에 담아 주세요\n· 기존보다 다양한 사이즈가 출시된 점\n· 집 안에서 매트를 사용할 공간과 사이즈를 고른 이유\n· 설치한 모습과 반려동물이 매트 위에서 생활하는 자연스러운 장면\n· 제품명, 실제 제공받은 색상·사이즈, 제품 상세페이지 링크"}, {"tag": "러그매트", "title": "러그매트 · 콘텐츠 제작 규격 (릴스)", "body": "· 수량: 릴스 1건\n· 분량: 20~40초 권장 (더 길어도 무방)\n· 화면 비율: 세로형 9:16\n· 권장 화질: 1080×1920px 이상\n· 원본 전달: 고화질 원본 영상"}, {"tag": "공통", "title": "이런 표현은 피해 주세요", "body": "피해야 할 표현\n· 질병의 치료 또는 예방을 보장하는 의학적 표현\n· \"관절이 치료됐어요\", \"슬개골을 완벽하게 예방해요\" 등의 표현\n· \"절대 미끄러지지 않아요\", \"층간소음이 완전히 없어져요\" 등의 단정적인 표현\n· 타 브랜드의 실명을 언급한 비교 또는 비방\n· 실제 사용 경험과 다른 과장된 후기\n· 댕냥이가 불편해하거나 위험할 수 있는 무리한 연출\n\n사용 가능한 표현 예시\n· \"미끄러운 바닥에서 보다 안정적으로 생활할 수 있도록 도와줘요.\"\n· \"발에 전달되는 충격 부담을 줄이는 데 도움을 줄 수 있어요.\"\n· \"생활 소음을 완화하는 데 도움을 줄 수 있어요.\"\n· \"직접 사용해 보니 오염 관리가 편했어요.\"\n· \"미끄러운 바닥이 신경 쓰여 댕냥이가 자주 다니는 공간에 깔아줬어요.\""}, {"tag": "공통", "title": "콘텐츠 활용 안내와 원본 전달", "body": "제작된 콘텐츠는 사전에 협의된 기간과 범위 내에서 디팡 공식 SNS, 상세페이지 및 광고 소재 등에 활용될 수 있습니다.\n콘텐츠의 2차 활용 기간과 유료 광고 사용 여부는 진행 전 협의된 조건을 기준으로 하며, 협의되지 않은 활용 범위가 추가되는 경우 크리에이터님과 별도로 논의합니다.\n\n⚠️ 필수 안내사항이 누락되거나 제품 정보가 잘못된 경우 수정을 요청드릴 수 있습니다.\n\n업로드 완료 후 고화질 원본 파일과 무자막 편집본을 아래 이메일로 전달해 주세요.\n· 커스텀매트: dfanglife@naver.com\n· 러그매트: dfang_online@naver.com\n\n공식 계정: @dfanglife\n업로드 기한: 제품 수령 후 14일 이내\n문의: dfanglife@naver.com · 디팡 인스타그램 @dfanglife"}];
+var GUIDE_NAMES = ["커스텀매트", "러그매트"];
+var GUIDE_SEED = {"커스텀매트": [{"tag": "head", "title": "디팡 커스텀매트 제품 협찬 콘텐츠 가이드", "body": "콘텐츠 구성과 편집은 크리에이터님의 스타일에 맞게 자유롭게 제작해 주세요.\n아래 소구 포인트 중 실제로 공감되는 내용 3~4가지를 선택해 자연스럽게 담아 주시면 됩니다. 모든 내용을 전부 언급하실 필요는 없습니다."}, {"tag": "", "title": "제품 소개", "body": "디팡 커스텀매트 상세페이지: https://brand.naver.com/dfang/products/13521649420\n\n우리 집 공간에 맞춰 10cm 단위로 길이를 선택할 수 있는 반려동물용 커스텀매트입니다.\n미끄러운 바닥에서 댕냥이가 보다 안정적으로 생활할 수 있도록 도와주며, 거실·복도·주방 등 필요한 공간에 맞춰 깔끔하게 설치할 수 있습니다."}, {"tag": "", "title": "콘텐츠별 제작 규격", "body": "콘텐츠는 사전에 협의된 유형과 수량에 따라 제작해 주세요.\n\n[릴스]\n· 콘텐츠 수량: 릴스 1건\n· 분량: 20~40초 (더 길어도 무방)\n· 화면 비율: 세로형 9:16\n· 권장 화질: 1080×1920px 이상\n· 원본 전달: 고화질 원본 영상\n\n[피드]\n· 콘텐츠 수량: 피드 1건\n· 분량: 사진 10장 이상\n· 화면 비율: 세로형 4:5 권장\n· 권장 화질: 1080px 이상\n· 원본 전달: 고화질 원본 사진\n\n릴스 제작 시\n· 매트가 필요했던 이유부터 설치 후 달라진 일상까지 자연스럽게 연결해 주세요.\n· 매트와 댕냥이가 함께 보이는 장면을 포함해 주세요.\n· 저작권 및 상업적 이용에 문제가 없는 음원·폰트·효과를 사용해 주세요.\n· 편집 앱 워터마크가 노출되는 템플릿은 지양해 주세요.\n\n피드 제작 시\n· 첫 번째 사진은 설치된 매트와 댕냥이가 한눈에 보이는 사진으로 등록해 주세요.\n· 동일한 구도만 반복하지 않고 전체·중간·클로즈업 구도를 다양하게 구성해 주세요. (한 곳에서 연속 촬영한 사진 지양)\n· 제품의 실제 컬러가 지나치게 달라지지 않도록 자연스럽게 보정해 주세요.\n· 본문에는 매트가 필요했던 이유와 실제 사용 후기를 자연스럽게 작성해 주세요."}, {"tag": "", "title": "콘텐츠 방향", "body": "제품의 기능을 나열하기보다, 댕냥이와 함께 생활하며 매트가 필요했던 이유와 설치 후 달라진 일상을 자연스럽게 보여 주세요.\n\n추천 흐름\n1. 매트가 필요했던 이유\n   a. 기존 바닥이나 매트에서 느꼈던 불편함\n2. 공간 측정과 주문 방법\n   a. 설치 공간 실측\n   b. Fit 시뮬레이터 활용\n      상세페이지 상단의 Fit 시뮬레이터에 실측한 치수를 입력하고, 공간에 맞는 사이즈를 확인하는 과정을 소개해 주세요. 화면 캡처나 화면 녹화를 활용하면 이해하기 쉽습니다.\n   c. 옵션 및 주문 수량 선택\n      원하는 컬러와 매트 폭을 선택한 후, 필요한 길이에 맞춰 주문 수량을 설정하는 방법을 보여 주세요.\n      길이 10cm당 수량 1개로, 실제 설치한 공간의 사이즈를 예시로 설명해 주세요.\n      → 예: 폭 140cm × 길이 300cm 주문 시, 폭 140cm 옵션 선택 후 수량 30개 설정\n   d. 별도 재단이 필요한 경우\n      주문 전 상담을 통해 재단 가능 여부와 요청 방법을 확인해 주세요.\n3. 설치 과정과 전후 비교\n   a. 설치 모습과 같은 구도로 촬영한 변화\n4. 실제 사용 모습과 소감\n   a. 매트 위에서 생활하는 댕냥이와 보호자의 후기"}, {"tag": "", "title": "릴스 콘텐츠 참고 예시", "body": "아래 콘텐츠는 영상의 전체적인 흐름과 촬영 구도를 참고하기 위한 예시입니다.\n크리에이터님의 평소 스타일과 댕냥이의 자연스러운 일상을 살려 자유롭게 제작해 주세요.\n· https://www.instagram.com/reel/DawtSAiv2g7/\n· https://www.instagram.com/reel/Da0AxR4hPHW/\n· https://www.instagram.com/reel/DeydZHMtmvV/"}, {"tag": "", "title": "소구 포인트", "body": "아래 내용 중 3~4가지를 선택해 자연스럽게 담아 주세요.\n\n1. 10cm 단위 커스텀\n필요한 길이에 맞춰 주문할 수 있어 거실과 복도 등 애매한 공간에도 깔끔하게 설치할 수 있습니다.\n\n2. 미끄럼 부담 완화\n마루나 대리석처럼 미끄러운 바닥에서 댕냥이가 보다 안정적으로 움직일 수 있도록 도와줍니다.\n\n3. 편안한 쿠션감\n적당한 두께와 쿠션감으로 댕냥이가 안심하고 걷고 뛰거나, 편안하게 쉴 수 있는 생활 공간을 만들어 줍니다.\n\n4. 간편한 오염 관리\n물이나 침, 배변 실수 등 생활 오염이 생겨도 간편하게 닦아낼 수 있습니다.\n\n5. 자연스러운 컬러\n밝고 자연스러운 컬러로 거실과 복도 인테리어에 부담 없이 어울립니다."}, {"tag": "", "title": "필수 안내사항", "body": "☐ 제품명 \"디팡 커스텀매트\"를 콘텐츠 또는 본문에 작성해 주세요.\n☐ 제품 전체와 설치된 공간이 보이는 장면을 포함해 주세요.\n☐ 댕냥이가 매트 위에서 실제로 생활하는 모습을 포함해 주세요.\n☐ 업로드 시 디팡 공식 계정 @dfanglife 를 공동작업자로 초대해 주세요.\n☐ 권장 해시태그\n#광고 #제품협찬 #디팡 #디팡매트 #디팡커스텀매트 #강아지매트 #강아지매트추천 #반려견매트 #애견매트 #강아지미끄럼방지매트"}, {"tag": "", "title": "이런 표현은 피해 주세요", "body": "· 질병의 치료 또는 예방을 보장하는 의학적 표현\n· \"관절이 치료됐어요\", \"슬개골을 완벽하게 예방해요\" 등의 표현\n· \"절대 미끄러지지 않아요\", \"층간소음이 완전히 없어져요\" 등의 단정적인 표현\n· 타 브랜드의 실명을 언급한 비교 또는 비방\n· 실제 사용 경험과 다른 과장된 후기\n· 댕냥이가 불편해하거나 위험할 수 있는 무리한 연출\n\n사용 가능한 표현 예시\n· \"미끄러운 바닥에서 보다 안정적으로 생활할 수 있도록 도와줘요.\"\n· \"발에 전달되는 충격 부담을 줄이는 데 도움을 줄 수 있어요.\"\n· \"생활 소음을 완화하는 데 도움을 줄 수 있어요.\"\n· \"직접 사용해 보니 오염 관리가 편했어요.\"\n· \"미끄러운 바닥이 신경쓰여 댕냥이가 자주 다니는 공간에 깔아줬어요.\""}, {"tag": "", "title": "콘텐츠 활용 안내", "body": "제작된 콘텐츠는 사전에 협의된 기간과 범위 내에서 디팡 공식 SNS, 상세페이지 및 광고 소재 등에 활용될 수 있습니다.\n콘텐츠의 2차 활용 기간과 유료 광고 사용 여부는 진행 전 협의된 조건을 기준으로 하며, 협의되지 않은 활용 범위가 추가되는 경우 크리에이터님과 별도로 논의합니다.\n\n⚠️ 필수 안내사항이 누락되거나 제품 정보가 잘못된 경우 수정을 요청드릴 수 있습니다.\n\n업로드 완료 후 고화질 원본 파일과 무자막 편집본을 아래 이메일로 전달해 주세요.\ndfanglife@naver.com\n\n제품 페이지: 디팡 커스텀매트 https://brand.naver.com/dfang/products/13521649420\n공식 계정: @dfanglife https://www.instagram.com/dfanglife/\n업로드 기한: 제품 수령 후 14일 이내\n문의: dfanglife@naver.com"}], "러그매트": [{"tag": "head", "title": "디팡 러그매트 협찬 가이드라인 (릴스 콘텐츠 전용)", "body": "디팡 러그매트 협찬 콘텐츠 제작 안내입니다. 아래 내용을 확인하고 릴스 콘텐츠를 제작해 주세요."}, {"tag": "", "title": "제품 소개", "body": "제품명: 디팡 러그매트\n상세페이지: https://brand.naver.com/dfang/products/691428905\n\n디팡 러그매트는 반려동물과 함께하는 공간에 깔아 사용하는 러그형 매트입니다. 기존보다 다양한 사이즈가 출시되어, 집 구조와 반려동물의 생활 동선에 맞춰 선택할 수 있습니다. 콘텐츠에는 실제 제공받은 제품의 색상과 사이즈를 정확히 소개해 주세요."}, {"tag": "", "title": "콘텐츠 핵심 메시지", "body": "기존보다 다양해진 사이즈로, 우리 집 공간과 반려동물의 동선에 맞게 고를 수 있는 러그매트"}, {"tag": "", "title": "첫 문장 후킹 포인트", "body": "아래 예시 중 콘텐츠 분위기에 맞게 골라 활용해 주세요.\n\n· \"러그매트, 크기 때문에 망설였다면 이번엔 사이즈부터 골라보세요.\"\n· \"우리 집에 딱 맞는 러그매트, 이제 더 다양한 사이즈로 만나볼 수 있어요.\"\n· \"거실 전체가 아니어도 괜찮아요. 필요한 공간에 맞는 사이즈를 골라보세요.\"\n· \"소파 앞부터 복도까지, 우리 집 동선에 맞춰 고르는 러그매트.\""}, {"tag": "", "title": "콘텐츠에 담아 주세요", "body": "· 기존보다 다양한 사이즈가 출시된 점\n· 집 안에서 매트를 사용할 공간과 사이즈를 고른 이유\n· 설치한 모습과 반려동물이 매트 위에서 생활하는 자연스러운 장면\n· 제품명, 실제 제공받은 색상·사이즈, 제품 상세페이지 링크"}, {"tag": "", "title": "콘텐츠 제작 규격 (릴스)", "body": "· 콘텐츠 수량: 릴스 1건\n· 분량: 20~40초 권장 (더 길어도 무방)\n· 화면 비율: 세로형 9:16\n· 권장 화질: 1080×1920px 이상\n· 원본 전달: 고화질 원본 영상"}, {"tag": "", "title": "콘텐츠 활용 안내", "body": "제작된 콘텐츠는 사전에 협의된 기간과 범위 내에서 디팡 공식 SNS, 상세페이지 및 광고 소재 등에 활용될 수 있습니다.\n콘텐츠의 2차 활용 기간과 유료 광고 사용 여부는 진행 전 협의된 조건을 기준으로 합니다. 협의되지 않은 활용 범위가 추가되는 경우 크리에이터님과 별도로 논의합니다.\n\n필수 안내사항이 누락되거나 제품 정보가 잘못된 경우 수정을 요청드릴 수 있습니다.\n\n업로드 완료 후 고화질 원본 파일과 무자막 편집본을 아래 이메일로 전달해 주세요.\n이메일: dfang_online@naver.com\n제품 페이지: 디팡 러그매트 https://brand.naver.com/dfang/products/691428905\n공식 계정: @dfanglife https://www.instagram.com/dfanglife/\n업로드 기한: 제품 수령 후 14일 이내\n문의: 디팡 인스타그램 @dfanglife"}]};
 
 function docSeed(kind) {
   var c = state.cohort || '';
@@ -1437,9 +1442,9 @@ function docSeed(kind) {
     ['미션 마감 리마인드', '안녕하세요, ' + c + ' 서포터즈 여러분!\n[차수] 미션 마감일이 다가와 안내드립니다.\n\n마감일: [날짜]\n아직 제출 전이라면 기간 안에 게시와 구글폼 제출까지 완료 부탁드립니다.\n제출: [구글폼 링크]'],
     ['활동 종료 안내', '안녕하세요, dfang입니다!\n' + c + ' 서포터즈 활동에 함께해 주셔서 진심으로 감사합니다 💚\n\n게시물은 가이드라인에 따라 6개월 이상 공개 상태로 유지해 주세요.\n우수 활동자 결과는 확인 후 개별로 안내드리겠습니다.']
   ].map(function (x) { return { id: newId('m'), title: x[0], body: x[1], tag: '' }; });
-  return GUIDE_SEED.map(function (x) { return { id: newId('g'), tag: x.tag, title: x.title.replace('{기수} ', '디팡 '), body: x.body }; });
+  return (GUIDE_SEED[DOC.gname] || [{ tag: 'head', title: '디팡 ' + DOC.gname + ' 가이드', body: '' }]).map(function (x) { return { id: newId('g'), tag: x.tag, title: x.title, body: x.body }; });
 }
-function docCoh(kind) { return kind === 'guide' ? '전체' : state.cohort; }
+function docCoh(kind) { return kind === 'guide' ? DOC.gname : state.cohort; }
 function docLocal() { try { return JSON.parse(localStorage.getItem(DOC.LS) || '[]'); } catch (e) { return []; } }
 function docCanEdit() { return DOC.mode === 'local' || !!state.code || !!(window.google && google.script && google.script.run); }
 function docLoad(kind) {
@@ -1464,7 +1469,7 @@ function docBar(kind) {
     : w.seeded ? '<span class="st">기본 양식이에요. 고친 뒤 변경 저장을 누르면 ' + (DOC.mode === 'local' ? '이 브라우저에' : '팀 공유 시트에') + ' 저장돼요.</span>'
     : '<span class="st">' + (DOC.mode === 'local' ? '이 브라우저에 저장됨' : '최근 저장: ' + esc(w.meta)) + '</span>';
   var local = DOC.mode === 'local' ? '<div class="notice" style="flex-basis:100%;margin:0 0 4px">아직 팀 공유 저장이 연결되지 않아서 <b>이 브라우저에만</b> 저장돼요. Apps Script 코드를 업데이트하면 팀원 모두 같은 내용을 봐요.</div>' : '';
-  if (kind === 'guide') return local + (DOC.gedit ? '<button type="button" class="btn pri" data-docsave="guide">변경 저장</button><button type="button" class="btn" data-gcancel="1">취소</button>' : '<button type="button" class="btn pri" data-gedit="1">✎ 수정하기</button><button type="button" class="btn" data-docadd="guide">+ 섹션 추가</button><button type="button" class="btn" id="guideCopy">공유용 텍스트 복사</button>') + st;
+  if (kind === 'guide') return local + (DOC.gedit ? '<button type="button" class="btn pri" data-docsave="guide">변경 저장</button><button type="button" class="btn" data-gcancel="1">취소</button>' : '<button type="button" class="btn pri" data-gedit="1">✎ 수정하기</button><button type="button" class="btn" data-docadd="guide">+ 섹션 추가</button><button type="button" class="btn" id="guideCopy">공유용 텍스트 복사</button><button type="button" class="btn" id="guideHtml">HTML 다운로드</button>') + st;
   return local + (edit ? '<button type="button" class="btn pri" data-docsave="' + kind + '">변경 저장</button>' : '<button type="button" class="btn pri" data-docedit="' + kind + '">✎ 편집 시작</button>') + st;
 }
 function docRender(kind) {
@@ -1481,6 +1486,7 @@ function docRender(kind) {
     }).join('') || '<div class="nomatch">안내문이 없어요. + 안내문 추가를 눌러 주세요.</div>';
   } else {
     var ge = DOC.gedit;
+    $('gtabs').innerHTML = GUIDE_NAMES.map(function (n) { return '<button type="button" role="tab" aria-selected="' + (n === DOC.gname) + '" class="' + (n === DOC.gname ? 'on' : '') + '" data-gname="' + esc(n) + '">' + esc(n) + ' 가이드</button>'; }).join('');
     document.body.classList.toggle('docedit', ge);
     box.innerHTML = '<article class="gdoc' + (ge ? ' editing' : '') + '">' + w.items.map(function (it, i) {
       if (it.tag === 'head') return ge
@@ -1551,6 +1557,33 @@ function copyText(t, msg) {
   if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(done, fallback); else fallback();
   function fallback() { var a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('복사하지 못했어요'); } a.remove(); }
 }
+document.addEventListener('click', function (e) {
+  var t = e.target.closest('[data-gname]'); if (!t || t.dataset.gname === DOC.gname) return;
+  if (DOC.dirty && !confirm('저장하지 않은 변경이 있어요. 다른 가이드로 넘어갈까요?')) return;
+  if (DOC.dirty) delete DOC.work['guide|' + DOC.gname];
+  DOC.dirty = false; DOC.gedit = false; DOC.gname = t.dataset.gname; docRender('guide');
+});
+function guideHtml(items) {
+  var head = items.filter(function (x) { return x.tag === 'head'; })[0] || { title: '디팡 가이드', body: '' };
+  var secs = items.filter(function (x) { return x.tag !== 'head'; });
+  return '<!doctype html>\n<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + esc(head.title) + '</title><style>' +
+    "body{margin:0;background:#f4f6f8;color:#222;font:15px/1.8 'Pretendard','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;letter-spacing:-.02em}" +
+    '.w{max-width:860px;margin:0 auto;padding:32px 18px 60px}.top{background:linear-gradient(120deg,#03c75a,#00a84f 55%,#009a57);color:#fff;border-radius:16px;padding:28px 30px;margin-bottom:16px}' +
+    '.top small{font-size:12px;font-weight:700;opacity:.9}.top h1{font-size:clamp(22px,4vw,30px);margin:6px 0 8px;letter-spacing:-.05em;line-height:1.35}.top p{margin:0;white-space:pre-wrap;opacity:.95}' +
+    '.doc{background:#fff;border:1px solid #e3e6ea;border-radius:14px;padding:clamp(20px,4vw,40px)}section{padding:18px 0 8px;border-bottom:1px solid #f0f1f3}section:last-child{border-bottom:0}' +
+    'h2{font-size:18px;color:#006f37;margin:0 0 10px;letter-spacing:-.04em}.b{white-space:pre-wrap;overflow-wrap:anywhere}a{color:#008044}.f{text-align:center;font-size:12px;color:#8a9099;margin-top:18px}' +
+    '@media print{body{background:#fff}.top{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><div class="w">' +
+    '<div class="top"><small>dfang · 협찬 콘텐츠 가이드</small><h1>' + esc(head.title) + '</h1><p>' + linkify(head.body) + '</p></div><div class="doc">' +
+    secs.map(function (x) { return '<section><h2>' + esc(x.title) + '</h2><div class="b">' + linkify(x.body) + '</div></section>'; }).join('') +
+    '</div><p class="f">dfang · @dfanglife</p></div></body></html>';
+}
+document.addEventListener('click', function (e) {
+  if (!e.target.closest('#guideHtml')) return;
+  var blob = new Blob([guideHtml(docWork('guide').items)], { type: 'text/html;charset=utf-8' });
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '디팡-' + DOC.gname + '-가이드.html';
+  document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  toast('HTML 파일을 내려받았어요');
+});
 document.addEventListener('click', function (e) {
   if (!e.target.closest('#guideCopy')) return;
   var out = docWork('guide').items.map(function (it) { return it.tag === 'head' ? '■ ' + it.title + '\n\n' + it.body : '[' + it.title + ']\n' + it.body; }).join('\n\n');
