@@ -1404,7 +1404,7 @@ document.addEventListener('change', function (e) {
   if (DOC.dirty && !confirm('저장하지 않은 변경이 있어요. 기수를 바꿀까요?')) { e.target.value = state.cohort; return; }
   DOC.dirty = false; state.cohort = e.target.value; $('cohortSel').value = state.cohort; state.focus = null; render();
 });
-var curView = function () { var v = (location.hash || '').replace('#', ''); return VIEWS[v] ? v : 'progress'; };
+var curView = function () { var v = CUR_VIEW; return VIEWS[v] ? v : 'progress'; };
 function deskRefresh() {
   syncCohortPicks();
   var v = curView();
@@ -1482,6 +1482,7 @@ function docBar(kind) {
     : w.seeded ? '<span class="st">기본 양식이에요. 고친 뒤 변경 저장을 누르면 ' + (DOC.mode === 'local' ? '이 브라우저에' : '팀 공유 시트에') + ' 저장돼요.</span>'
     : '<span class="st">' + (DOC.mode === 'local' ? '이 브라우저에 저장됨' : '최근 저장: ' + esc(w.meta)) + '</span>';
   var local = DOC.mode === 'local' ? '<div class="notice" style="flex-basis:100%;margin:0 0 4px">아직 팀 공유 저장이 연결되지 않아서 <b>이 브라우저에만</b> 저장돼요. Apps Script 코드를 업데이트하면 팀원 모두 같은 내용을 봐요.</div>' : '';
+  if (window.__SNAPSHOT__) return kind === 'guide' ? '<button type="button" class="btn" id="guideCopy">공유용 텍스트 복사</button><button type="button" class="btn" id="guideHtml">HTML 다운로드</button>' : '<span class="st">공유용 저장본이에요. 수정은 대시보드 링크에서 해 주세요.</span>';
   if (kind === 'guide') return local + (DOC.gedit ? '<button type="button" class="btn pri" data-docsave="guide">변경 저장</button><button type="button" class="btn" data-gcancel="1">취소</button>' : '<button type="button" class="btn pri" data-gedit="1">✎ 수정하기</button><button type="button" class="btn" data-docadd="guide">+ 섹션 추가</button><button type="button" class="btn" id="guideCopy">공유용 텍스트 복사</button><button type="button" class="btn" id="guideHtml">HTML 다운로드</button>') + st;
   return local + (edit ? '<button type="button" class="btn pri" data-docsave="' + kind + '">변경 저장</button>' : '<button type="button" class="btn pri" data-docedit="' + kind + '">✎ 편집 시작</button>') + st;
 }
@@ -1758,11 +1759,12 @@ function saveSnapshot() {
 $('saveBtn').addEventListener('click', saveSnapshot);
 
 /* ---------- 왼쪽 메뉴 ---------- */
+var CUR_VIEW = (function () { try { return (location.hash || '').slice(1); } catch (e) { return ''; } })();
 var INF_URL = 'influencer/index.html';
 var INF_VIEWS = { 'inf-overview': '인플루언서 개요', 'inf-list': '인플루언서 목록', 'inf-time': '인플루언서 날짜별 현황', 'inf-deals': '협찬 진행·완료', 'inf-pitch': '제안·회신 대기' };
 var VIEWS = { progress: '서포터즈 진행현황', members: '서포터즈 정보', messages: '서포터즈 안내 메세지', guide: '서포터즈 가이드라인', cost: '서포터즈 마케팅 비용', calendar: '통합 캘린더' };
 function showView() {
-  var v = (location.hash || '').replace('#', '');
+  var v = CUR_VIEW;
   if (!VIEWS[v] && !INF_VIEWS[v]) v = 'progress';
   var inf = !!INF_VIEWS[v];
   Object.keys(VIEWS).forEach(function (k) { var el = $('v-' + k); if (el) el.hidden = k !== v; });
@@ -1781,22 +1783,31 @@ function showView() {
   window.scrollTo(0, 0);
 }
 var infShown = '';
-window.addEventListener('hashchange', showView);
+/* 화면 전환: 주소(#)를 바꾸지 않고 바꿔요. 플로우 미리보기처럼 파일을 다른 사이트 안에서 열 때 메뉴를 눌러도 밖으로 나가지 않게. */
+function setHash(v) { try { if (location.protocol === 'http:' || location.protocol === 'https:' || location.protocol === 'file:') history.replaceState(null, '', location.href.split('#')[0] + '#' + v); } catch (e) {} }
+function goView(v) { CUR_VIEW = v; setHash(v); showView(); }
+document.addEventListener('click', function (e) {
+  var a = e.target.closest('a[href^="#"]'); if (!a) return;
+  var h = a.getAttribute('href').slice(1);
+  e.preventDefault();
+  if (VIEWS[h] || INF_VIEWS[h]) goView(h);
+});
+window.addEventListener('hashchange', function () { var h = (location.hash || '').slice(1); if ((VIEWS[h] || INF_VIEWS[h]) && h !== CUR_VIEW) { CUR_VIEW = h; showView(); } });
 var infQueue = null;
 $('infFrame').addEventListener('load', function () { if (infQueue) { var a = infQueue; infQueue = null; setTimeout(function () { $('infFrame').contentWindow.postMessage({ infAct: a }, '*'); }, 300); } });
 document.querySelectorAll('[data-infact]').forEach(function (a) {
   a.addEventListener('click', function (e) {
     e.preventDefault();
     var act = a.dataset.infact, fr = $('infFrame');
-    if (!INF_VIEWS[(location.hash || '').slice(1)]) location.hash = infShown || 'inf-list';
+    if (!INF_VIEWS[CUR_VIEW]) goView(infShown || 'inf-list');
     if (infLoaded) fr.contentWindow.postMessage({ infAct: act }, '*'); else infQueue = act;
   });
 });
 var infLoaded = false; $('infFrame').addEventListener('load', function () { infLoaded = true; });
 window.addEventListener('message', function (e) {
-  var d = e.data || {}; if (!d.infView || !INF_VIEWS['inf-' + d.infView] || !INF_VIEWS[(location.hash || '').slice(1)]) return;
+  var d = e.data || {}; if (!d.infView || !INF_VIEWS['inf-' + d.infView] || !INF_VIEWS[CUR_VIEW]) return;
   infShown = 'inf-' + d.infView;
-  if (location.hash !== '#' + infShown) { history.replaceState(null, '', '#' + infShown); showView(); }
+  if (CUR_VIEW !== infShown) { CUR_VIEW = infShown; setHash(infShown); showView(); }
 });
 $('menuBtn').addEventListener('click', function () { var o = document.body.classList.toggle('side-open'); this.setAttribute('aria-expanded', o ? 'true' : 'false'); });
 $('dim').addEventListener('click', function () { document.body.classList.remove('side-open'); $('menuBtn').setAttribute('aria-expanded', 'false'); });
