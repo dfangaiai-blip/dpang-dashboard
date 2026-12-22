@@ -395,6 +395,13 @@ body:not(.docedit) .edonly{display:none!important}
 .ngrp ul{padding-left:34px}
 .ngrp li a{font-size:13.5px;color:#4a4f57}
 .ngrp li a.cur{background:var(--mint);color:var(--green2)}
+/* MD 묶음: MD 대시보드 메뉴와 같은 모양 */
+.mdg{padding:3px 0}
+.mdg .ngrp-h{padding:3px 8px;text-decoration:none}
+.mdg .ngi{width:26px;height:26px}
+.mdg ul{margin:0 0 3px}.mdg li a{padding:3px 10px;font-size:13px}
+.mdg:has(a.cur) .ngrp-h{background:#f5f6f7}
+.mdx{width:16px;height:16px;margin-left:auto;margin-right:4px;color:#666}
 .side-box{background:#fff8f3;border-color:#ffe2cc}
 .hero{box-shadow:none;border-top:3px solid var(--nv)}
 .hero .eb{color:var(--nv);opacity:1;font-weight:800}
@@ -444,8 +451,16 @@ th{background:#f5f6f8!important;color:#6b7280}
 <aside class="side-nav" id="sideNav" aria-label="전체 메뉴">
   <div class="t">전체 메뉴</div>
   <nav>
-    <div class="ngrp"><button type="button" class="ngrp-h"><span class="ngi"><svg class="ico"><use href="#i-sheet"/></svg></span>MD 데일리<i class="chev"></i></button>
-      <ul><li><a href="#md-home-main" data-nav="md-home-main">매출 홈</a></li><li><a href="#md-sales-calendar" data-nav="md-sales-calendar">매출 캘린더</a></li><li><a href="#md-sales-size" data-nav="md-sales-size">품목별 상세</a></li><li><a href="#md-sales-action" data-nav="md-sales-action">제품 분석·대응</a></li><li><a href="#md-inflow-summary" data-nav="md-inflow-summary">유입·전환 분석</a></li><li><a href="#md-inflow-channels" data-nav="md-inflow-channels">채널·키워드</a></li><li><a href="#md-inflow-ads" data-nav="md-inflow-ads">광고 효율 분석</a></li><li><a href="#md-price-overview" data-nav="md-price-overview">가격·검색순위</a></li><li><a href="#md-price-marketing" data-nav="md-price-marketing">경쟁사 동향</a></li><li><a href="#md-price-strategy" data-nav="md-price-strategy">경쟁사 분석·대응</a></li><li><a href="#md-promo-board" data-nav="md-promo-board">프로모션 제안</a></li><li><a href="#md-promo-result" data-nav="md-promo-result">프로모션 결과</a></li><li><a href="#md-promo-live" data-nav="md-promo-live">라이브 제안·결과</a></li></ul></div>
+    <div class="ngrp mdg"><a class="ngrp-h" href="#md-home-main" data-nav="md-home-main"><span class="ngi" style="background:#f26b2d"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg></span>홈</a></div>
+    <div class="ngrp mdg"><a class="ngrp-h" href="#md-sales-calendar"><span class="ngi" style="background:#f26b2d"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-6M2 20h20"/></svg></span>매출</a>
+      <ul><li><a href="#md-sales-calendar" data-nav="md-sales-calendar">캘린더(일/주/월)</a></li><li><a href="#md-sales-size" data-nav="md-sales-size">품목별상세</a></li><li><a href="#md-sales-action" data-nav="md-sales-action">제품분석&amp;대응</a></li></ul></div>
+    <div class="ngrp mdg"><a class="ngrp-h" href="#md-inflow-summary"><span class="ngi" style="background:#f26b2d"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17L10 10L14 14L21 5M14 5H21V12"/></svg></span>유입</a>
+      <ul><li><a href="#md-inflow-summary" data-nav="md-inflow-summary">유입·전환분석</a></li><li><a href="#md-inflow-channels" data-nav="md-inflow-channels">채널·키워드</a></li><li><a href="#md-inflow-ads" data-nav="md-inflow-ads">광고효율분석</a></li></ul></div>
+    <div class="ngrp mdg"><a class="ngrp-h" href="#md-price-overview"><span class="ngi" style="background:#ff7a45"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.6"/></svg></span>경쟁사 분석</a>
+      <ul><li><a href="#md-price-overview" data-nav="md-price-overview">가격·검색순위</a></li><li><a href="#md-price-marketing" data-nav="md-price-marketing">경쟁사 동향</a></li><li><a href="#md-price-strategy" data-nav="md-price-strategy">분석·대응</a></li></ul></div>
+    <div class="ngrp mdg"><a class="ngrp-h" href="#md-promo-board"><span class="ngi" style="background:#f26b2d"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M17 9a3.5 3.5 0 0 1 0 6"/></svg></span>프로모션</a>
+      <ul><li><a href="#md-promo-board" data-nav="md-promo-board">프로모션 제안</a></li><li><a href="#md-promo-result" data-nav="md-promo-result">프로모션 결과</a></li><li><a href="#md-promo-live" data-nav="md-promo-live">라이브 제안·결과</a></li></ul></div>
+    <div class="ngrp mdg"><a class="ngrp-h" href="#md-inventory" id="mdInv"><span class="ngi" style="background:#c26940"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9Z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9M7.5 5.2l9 4.6"/></svg></span>재고관리<svg class="mdx" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.2 10.8 11 5M6.5 5H11v4.5"/></svg></a></div>
     <div class="ngrp"><button type="button" class="ngrp-h"><span class="ngi"><svg class="ico"><use href="#i-flag"/></svg></span>광고<i class="chev"></i></button>
       <ul><li><a href="https://dfang-ads.pages.dev/" target="_blank" rel="noopener">통합 광고 대시보드 ↗</a></li></ul></div>
     <div class="ngrp"><button type="button" class="ngrp-h"><span class="ngi"><svg class="ico"><use href="#i-cal"/></svg></span>캘린더<i class="chev"></i></button>
@@ -1875,7 +1890,16 @@ window.addEventListener('message', function (e) {
 });
 $('menuBtn').addEventListener('click', function () { var o = document.body.classList.toggle('side-open'); this.setAttribute('aria-expanded', o ? 'true' : 'false'); });
 $('dim').addEventListener('click', function () { document.body.classList.remove('side-open'); $('menuBtn').setAttribute('aria-expanded', 'false'); });
-$('mdRaw').addEventListener('click', function () { var raw = $('v-md').classList.toggle('raw'); this.textContent = raw ? '메뉴 합쳐 보기' : '원래 화면 보기'; });
+function mdRaw(raw) { $('v-md').classList.toggle('raw', raw); $('mdRaw').textContent = raw ? '메뉴 합쳐 보기' : '원래 화면 보기'; }
+$('mdRaw').addEventListener('click', function () { mdRaw(!$('v-md').classList.contains('raw')); });
+document.querySelectorAll('.mdg a:not(#mdInv)').forEach(function (a) { a.addEventListener('click', function () { mdRaw(false); }); });
+/* 재고관리 주소는 MD 비밀번호 안쪽에만 있어서 여기에 적지 않고, MD 메뉴를 펼쳐서 누르게 해요. */
+$('mdInv').addEventListener('click', function (e) {
+  e.preventDefault(); e.stopPropagation();
+  if (!MD_VIEWS[CUR_VIEW]) goView('md-home-main');
+  mdRaw(true); document.body.classList.remove('side-open'); $('menuBtn').setAttribute('aria-expanded', 'false');
+  toast('MD 메뉴 맨 아래 "재고관리"를 누르면 새 창으로 열려요');
+});
 showView();
 
 load();
@@ -1885,9 +1909,9 @@ load();
   var form = document.getElementById('mSearch'), inp = document.getElementById('mSearchIn'), box = document.getElementById('mSearchRes');
   if (!form) return;
   var KW = { calendar: '일정 콘텐츠 업로드', progress: '미션 제출', members: '멤버 연락처 주소', messages: '안내 공지 문자', guide: '가이드 가이드라인 커스텀매트 러그매트', cost: '비용 예산 금액', 'inf-overview': '인플루언서 개요', 'inf-list': '인플루언서 목록', 'inf-time': '날짜', 'inf-deals': '협찬', 'inf-pitch': '제안 회신' };
-  var items = [].slice.call(document.querySelectorAll('.side-nav a[data-nav],.side-nav a[href*="dfang-ads"]')).map(function (a) {
+  var items = [].slice.call(document.querySelectorAll('.side-nav a[data-nav],.side-nav a[href*="dfang-ads"],#mdInv')).map(function (a) {
     var g = a.closest('.ngrp').querySelector('.ngrp-h').textContent.trim();
-    return { a: a, name: a.textContent.trim(), grp: g, key: (a.textContent + ' ' + g + ' ' + (/^md-/.test(a.getAttribute('data-nav')) ? '엠디 ' : a.dataset.nav ? '' : '광고비 예산 소재 네이버 메타 meta roas') + (KW[a.getAttribute('data-nav')] || '')).toLowerCase().replace(/\s/g, '') };
+    return { a: a, name: a.textContent.trim(), grp: g, key: (a.textContent + ' ' + g + ' ' + (/^md-/.test(a.getAttribute('data-nav')) ? 'md 데일리 엠디 ' : a.dataset.nav ? '' : a.id ? '재고 엠디' : '광고비 예산 소재 네이버 메타 meta roas') + (KW[a.getAttribute('data-nav')] || '')).toLowerCase().replace(/\s/g, '') };
   });
   var hits = [], on = 0;
   function draw() {
@@ -1906,7 +1930,7 @@ load();
   form.addEventListener('submit', function (e) { e.preventDefault(); if (!inp.value) { inp.focus(); return; } draw(); if (hits[on]) { hits[on].a.click(); done(); } });
   box.addEventListener('click', function () { setTimeout(done, 0); });
   document.addEventListener('click', function (e) { if (!form.contains(e.target)) box.hidden = true; });
-  [].forEach.call(document.querySelectorAll('.ngrp-h'), function (h) { h.addEventListener('click', function () { h.parentNode.classList.toggle('fold'); }); });
+  [].forEach.call(document.querySelectorAll('button.ngrp-h'), function (h) { h.addEventListener('click', function () { h.parentNode.classList.toggle('fold'); }); });
 })();
 </script>
 </body>
