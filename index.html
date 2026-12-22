@@ -421,6 +421,30 @@ th{background:#f5f6f8!important;color:#6b7280}
 .btn.pri{background:var(--nv);border-color:var(--nv)}
 @media (max-width:980px){.top .wrap{grid-template-columns:auto 1fr auto;gap:12px}.msearch{height:38px}.brand small{display:none}}
 @media (max-width:640px){.top .wrap{grid-template-columns:auto auto;grid-template-rows:auto auto;padding-bottom:10px}.msearch{grid-column:1/-1;grid-row:2}}
+/* 스마트스토어 리뷰 */
+.rv-g{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.rv-b{padding:4px 19px 19px}
+.rv-row{display:grid;grid-template-columns:44px 1fr 92px;gap:10px;align-items:center;width:100%;border:0;background:none;padding:5px 6px;border-radius:7px;font-size:13px;text-align:left}
+button.rv-row:hover{background:#f7f8fa}.rv-row.on{background:var(--mint)}
+.rv-row .t{height:10px;border-radius:5px;background:#f0f1f3;overflow:hidden}.rv-row .t i{display:block;height:100%;border-radius:5px;background:var(--nv)}
+.rv-row .n{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rv-m{display:flex;align-items:flex-end;gap:8px;height:170px}
+.rv-m div{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11.5px;color:var(--muted)}
+.rv-m b{color:var(--ink);font-size:12px}.rv-m i{display:block;width:100%;max-width:34px;min-height:2px;background:var(--nv);border-radius:4px 4px 0 0;margin:3px 0 5px}
+.rv-topics{display:flex;flex-wrap:wrap;gap:7px;padding:4px 19px 19px}
+.rv-list{list-style:none;margin:0;padding:0 19px 8px}
+.rv-list li{padding:14px 0;border-top:1px solid #f0f1f3}
+.rv-list .h{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:12.5px;color:var(--muted)}
+.rv-list .p{color:var(--ink);font-weight:700}
+.rv-list p{margin:6px 0 0;font-size:13.5px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.rv-st{color:var(--nv);letter-spacing:1px;white-space:nowrap}.rv-st.low{color:var(--red)}
+.rv-tag{font-size:11px;font-weight:700;border:1px solid var(--line);border-radius:5px;padding:0 6px}
+.rv-empty{padding:34px 19px;text-align:center;color:var(--muted);font-size:13.5px;line-height:1.8}
+.rv-empty ol{display:inline-block;text-align:left;margin:10px 0 16px;padding-left:20px}
+.rv-tb th,.rv-tb td{white-space:nowrap}.rv-tb td:first-child{white-space:normal;min-width:180px}
+.rv-range{display:inline-flex;align-items:center;gap:6px}.rv-range[hidden]{display:none}
+.rv-th{font-size:13px;font-weight:800;padding:0 19px 8px}.rv-th.bad{color:var(--red)}
+@media (max-width:1020px){.rv-g{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -467,6 +491,8 @@ th{background:#f5f6f8!important;color:#6b7280}
       <ul><li><a href="#calendar" data-nav="calendar">통합 캘린더</a></li></ul></div>
     <div class="ngrp"><button type="button" class="ngrp-h"><span class="ngi"><svg class="ico"><use href="#i-users"/></svg></span>서포터즈<i class="chev"></i></button>
       <ul><li><a href="#progress" data-nav="progress">진행 현황</a></li><li><a href="#members" data-nav="members">서포터즈 정보</a></li><li><a href="#messages" data-nav="messages">안내 메세지</a></li><li><a href="#guide" data-nav="guide">가이드라인</a></li><li><a href="#cost" data-nav="cost">마케팅 비용</a></li></ul></div>
+    <div class="ngrp"><button type="button" class="ngrp-h"><span class="ngi"><svg class="ico"><use href="#i-inbox"/></svg></span>스마트스토어<i class="chev"></i></button>
+      <ul><li><a href="#reviews" data-nav="reviews">리뷰 모아보기</a></li></ul></div>
     <div class="ngrp"><button type="button" class="ngrp-h"><span class="ngi"><svg class="ico"><use href="#i-star"/></svg></span>협업 인플루언서<i class="chev"></i></button>
       <ul><li><a href="#inf-overview" data-nav="inf-overview">대시보드 개요</a></li><li><a href="#inf-list" data-nav="inf-list">인플루언서 목록</a></li><li><a href="#inf-time" data-nav="inf-time">날짜별 현황</a></li><li><a href="#inf-deals" data-nav="inf-deals">협찬 진행·완료</a></li><li><a href="#inf-pitch" data-nav="inf-pitch">제안·회신 대기</a></li></ul></div>
     <div class="ngrp mdg"><a class="ngrp-h" href="#md-inventory" id="mdInv"><span class="ngi" style="background:#c26940"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9Z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9M7.5 5.2l9 4.6"/></svg></span>재고관리<svg class="mdx" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.2 10.8 11 5M6.5 5H11v4.5"/></svg></a></div>
@@ -592,6 +618,42 @@ th{background:#f5f6f8!important;color:#6b7280}
       <div class="card-h"><div><h2>사용 비용 상세</h2></div>
         <div class="cal-acts"><a class="btn" id="costSheet" href="#" target="_blank" rel="noopener" hidden>관리 시트 ↗</a><button type="button" class="btn pri" id="costAdd">+ 추가 비용</button></div></div>
       <div class="tablewrap" id="costBody" style="padding:0 19px 19px"></div>
+    </section>
+  </div>
+</div>
+<div class="view" id="v-reviews" hidden>
+  <div class="crumb">운영 데스크 › 스마트스토어 › <b>리뷰 모아보기</b></div>
+  <section class="hero"><div><div class="eb">dfang 운영 데스크</div><h1>스마트스토어 리뷰</h1><p>별점 · 제품별 반응 · 자주 나오는 이야기를 한눈에</p></div></section>
+  <div id="rvNotice"></div>
+  <section class="card pickcard">
+    <div class="cal-filters">
+      <label>기간<select class="sel" id="rvPeriod"><option value="0">전체</option><option value="30">최근 30일</option><option value="90">최근 90일</option><option value="365">최근 1년</option><option value="custom">직접 설정</option></select></label>
+      <span class="rv-range" id="rvRange" hidden><input type="date" class="sel" id="rvFrom" aria-label="시작일"><span>~</span><input type="date" class="sel" id="rvTo" aria-label="종료일"></span>
+      <label>제품<select class="sel" id="rvProd" style="max-width:260px"></select></label>
+    </div>
+    <div class="cal-acts"><a class="btn" href="https://brand.naver.com/dfang" target="_blank" rel="noopener">스토어 ↗</a><a class="btn" id="rvSheet" href="#" target="_blank" rel="noopener" hidden>원본 시트</a><button type="button" class="btn pri" id="rvUp">+ 리뷰 엑셀 올리기</button><input type="file" id="rvFile" accept=".xlsx,.csv" hidden></div>
+  </section>
+  <div id="rvEmpty" class="card" style="margin-top:14px" hidden></div>
+  <div id="rvMain" hidden>
+    <section class="kpis" id="rvKpis"></section>
+    <div class="rv-g">
+      <section class="card"><div class="card-h"><div><h2>별점 분포</h2><p>누르면 그 별점 리뷰만 보여요</p></div></div><div class="rv-b" id="rvStars"></div></section>
+      <section class="card"><div class="card-h"><div><h2>월별 리뷰 수</h2><p>최근 12개월</p></div></div><div class="rv-b"><div class="rv-m" id="rvMonths"></div></div></section>
+    </div>
+    <div class="rv-g">
+      <section class="card"><div class="card-h"><div><h2>좋은 리뷰에 많은 이야기</h2><p>4~5점 리뷰에 들어간 단어로 묶었어요</p></div></div><div class="rv-topics" id="rvTopGood"></div></section>
+      <section class="card"><div class="card-h"><div><h2>아쉬운 리뷰에 많은 이야기</h2><p>1~3점 리뷰에 들어간 단어로 묶었어요</p></div></div><div class="rv-topics" id="rvTopBad"></div></section>
+    </div>
+    <section class="card" style="margin-top:14px"><div class="card-h"><div><h2>제품별 정리</h2></div></div><div class="tablewrap" style="padding:0 19px 19px" id="rvProds"></div></section>
+    <section class="card" style="margin-top:14px" id="rvListCard">
+      <div class="card-h"><div><h2>리뷰 목록</h2><p id="rvCount"></p></div><div class="seg" id="rvMood"></div></div>
+      <div class="cal-bar"><div class="cal-filters">
+        <label>정렬<select class="sel" id="rvSort"><option value="new">최신순</option><option value="low">별점 낮은순</option><option value="long">긴 리뷰순</option></select></label>
+        <label class="search"><svg class="ico" style="color:var(--faint)"><use href="#i-search"/></svg><input id="rvQ" type="search" placeholder="리뷰 내용 · 제품명"></label>
+        <button type="button" class="btn" id="rvReset" hidden>조건 지우기</button>
+      </div></div>
+      <ul class="rv-list" id="rvList"></ul>
+      <div style="padding:0 19px 19px;text-align:center"><button type="button" class="btn" id="rvMore" hidden>더 보기</button></div>
     </section>
   </div>
 </div>
@@ -1448,7 +1510,7 @@ function calMigrate(btn) {
 /* ---------- 운영 데스크 공통 저장 (Apps Script) ---------- */
 function deskApi(fn, arg) {
   return new Promise(function (res, rej) {
-    if (window.__SNAPSHOT__) { var S = window.__SNAPSHOT__; if (fn === 'docList') return res({ items: S.docs || [] }); if (fn === 'calList') return res({ items: S.cal || [] }); return rej(new Error('공유용 저장본에서는 볼 수 없거나 고칠 수 없어요. 대시보드 링크에서 해 주세요.')); }
+    if (window.__SNAPSHOT__) { var S = window.__SNAPSHOT__; if (fn === 'docList') return res({ items: S.docs || [] }); if (fn === 'calList') return res({ items: S.cal || [] }); if (fn === 'reviewList') return res({ items: S.reviews || [] }); return rej(new Error('공유용 저장본에서는 볼 수 없거나 고칠 수 없어요. 대시보드 링크에서 해 주세요.')); }
     if (window.google && google.script && google.script.run) {
       google.script.run.withSuccessHandler(res).withFailureHandler(function (e) { rej(new Error(e && e.message || e)); })[fn](arg || {});
       return;
@@ -1801,13 +1863,262 @@ $('kfDel').addEventListener('click', function () {
   }, function (er) { $('kfDel').disabled = false; $('kfErr').textContent = er.message; });
 });
 
+/* ---------- 스마트스토어 리뷰 ---------- */
+var REV = { items: [], mode: null, url: '', star: 0, topic: '', mood: '', shown: 30, inited: false, LS: 'dpangReviews' };
+REV.TOPICS = [
+  ['미끄럼', /미끄|미끌|슬개골|관절/], ['두께·쿠션', /두께|두꺼|두껍|얇|쿠션|푹신|폭신|도톰/], ['청소·방수', /청소|닦|방수|오줌|소변|배변|세척|물걸레/],
+  ['냄새', /냄새|향이/], ['사이즈·재단', /사이즈|크기|재단|치수|맞춤|딱 맞/], ['색상·디자인', /색상|색감|컬러|디자인|예쁘|예뻐|이쁘|이뻐|인테리어/],
+  ['배송·포장', /배송|포장|택배|도착/], ['층간소음', /소음|층간/], ['가격', /가격|비싸|비싼|저렴|가성비/], ['시공·설치', /설치|시공|깔기|깔았|이음/],
+  ['들뜸·벌어짐', /들뜨|들뜸|벌어|말려|밀려|밀리/], ['아이 반응', /강아지|고양이|댕댕|아이가|애기|아가|반려/], ['재구매·추천', /재구매|또 구매|또 살|추천/]
+];
+var rvStar = function (n) { n = Math.max(0, Math.min(5, n)); return '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(n); };
+function rvClean(o) { return { id: String(o.id), date: o.date || '', score: +o.score || 0, product: String(o.product || '').trim() || '(상품명 없음)', body: String(o.body || ''), kind: o.kind || '' }; }
+var rvMoodOf = function (r) { return !r.score ? '' : r.score >= 4 ? 'good' : 'bad'; };
+function rvLocal() { try { return JSON.parse(localStorage.getItem(REV.LS) || '[]'); } catch (e) { return []; } }
+
+window.revInit = function () { if (REV.inited) return; REV.inited = true; rvLoad(); };
+function rvLoad() {
+  $('rvNotice').innerHTML = '';
+  $('rvEmpty').hidden = false; $('rvEmpty').innerHTML = '<div class="skeleton">불러오는 중…</div>';
+  return deskApi('reviewList').then(function (d) {
+    REV.mode = 'server'; REV.items = (d.items || []).map(rvClean); REV.url = d.url || ''; rvRender();
+  }, function (e) {
+    if (e.message === 'NO_SERVER') { REV.mode = 'local'; REV.items = rvLocal().map(rvClean); rvRender(); }
+    else { REV.inited = false; $('rvEmpty').innerHTML = '<div class="rv-empty">리뷰를 불러오지 못했어요: ' + esc(e.message) + '</div>'; }
+  });
+}
+function rvBase() {
+  var per = $('rvPeriod').value, days = +per, prod = $('rvProd').value, from = days ? ymdOf(addDays(kstToday(), -days + 1)) : '', to = '';
+  if (per === 'custom') { from = $('rvFrom').value; to = $('rvTo').value; if (from && to && from > to) { var x = from; from = to; to = x; } }
+  return REV.items.filter(function (r) { return (!from || r.date >= from) && (!to || (r.date && r.date <= to)) && (!prod || r.product === prod); });
+}
+function rvAvg(list) { var s = list.filter(function (r) { return r.score; }); return s.length ? (s.reduce(function (a, r) { return a + r.score; }, 0) / s.length).toFixed(2) : '-'; }
+function rvTopicRe() { var t = REV.TOPICS.filter(function (x) { return x[0] === REV.topic; })[0]; return t && t[1]; }
+
+function rvRender() {
+  var snap = !!window.__SNAPSHOT__;
+  $('rvUp').hidden = snap;
+  $('rvNotice').innerHTML = REV.mode === 'local' ? '<div class="notice"><b>아직 팀 공유 저장이 연결되지 않았어요.</b> 지금 올린 리뷰는 <b>이 브라우저에만</b> 저장돼요. Apps Script 코드를 업데이트한 뒤 엑셀을 다시 올리면 팀원 모두 볼 수 있어요.</div>' : '';
+  if (REV.url) { $('rvSheet').href = REV.url; $('rvSheet').hidden = false; }
+  var has = REV.items.length > 0;
+  $('rvEmpty').hidden = has; $('rvMain').hidden = !has;
+  if (!has) {
+    $('rvEmpty').innerHTML = '<div class="rv-empty"><b>아직 올린 리뷰가 없어요.</b>' + (snap ? '' : '<br><ol><li>스마트스토어센터의 <b>리뷰 관리</b>에서 기간을 고르고 엑셀을 내려받아요.</li><li>여기 <b>+ 리뷰 엑셀 올리기</b>로 그 파일을 올려요.</li><li>다음에 또 올려도 같은 리뷰는 한 번만 저장돼요.</li></ol><br>구매자 ID와 주문번호는 저장하지 않아요.') + '</div>';
+    return;
+  }
+  var cur = $('rvProd').value, names = {};
+  REV.items.forEach(function (r) { names[r.product] = (names[r.product] || 0) + 1; });
+  $('rvProd').innerHTML = '<option value="">전체 제품</option>' + Object.keys(names).sort(function (a, b) { return names[b] - names[a]; }).map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join('');
+  $('rvProd').value = names[cur] ? cur : '';
+
+  var L = rvBase(), low = L.filter(function (r) { return r.score && r.score <= 3; }).length, good = L.filter(function (r) { return r.score >= 4; }).length;
+  var pct = function (n) { return L.length ? Math.round(n / L.length * 100) + '%' : '0%'; };
+  var last = L.reduce(function (a, r) { return r.date > a ? r.date : a; }, '');
+  $('rvKpis').innerHTML = kpi('리뷰', L.length.toLocaleString('ko-KR'), '개', last ? '가장 최근 ' + last : '', 'inbox', 'hl') + kpi('평균 별점', rvAvg(L), '/ 5', '별점이 있는 리뷰 기준', 'star') +
+    kpi('좋은 리뷰', good, '개', '4~5점 · 전체의 ' + pct(good), 'check') +
+    kpi('아쉬운 리뷰', low, '개', '1~3점 · 전체의 ' + pct(low), 'alert', low ? 'warn' : '');
+
+  $('rvStars').innerHTML = [5, 4, 3, 2, 1].map(function (n) {
+    var c = L.filter(function (r) { return r.score === n; }).length;
+    return '<button type="button" class="rv-row' + (REV.star === n ? ' on' : '') + '" data-star="' + n + '" aria-pressed="' + (REV.star === n) + '"><b>' + n + '점</b><span class="t"><i style="width:' + (L.length ? c / L.length * 100 : 0) + '%"></i></span><span class="n">' + c + '개 · ' + pct(c) + '</span></button>';
+  }).join('');
+
+  var t = kstToday(), ms = [];
+  for (var i = 11; i >= 0; i--) { var d = new Date(t.getFullYear(), t.getMonth() - i, 1), k = ymdOf(d).slice(0, 7); ms.push([d.getMonth() + 1, L.filter(function (r) { return r.date.slice(0, 7) === k; }).length]); }
+  var mx = Math.max.apply(null, ms.map(function (m) { return m[1]; }).concat(1));
+  $('rvMonths').innerHTML = ms.map(function (m) { return '<div><b>' + (m[1] || '') + '</b><i style="height:' + Math.round(m[1] / mx * 120) + 'px"></i>' + m[0] + '월</div>'; }).join('');
+
+  var topics = function (id, mood) {
+    var G = L.filter(function (r) { return rvMoodOf(r) === mood; });
+    var tp = REV.TOPICS.map(function (x) { return [x[0], G.filter(function (r) { return x[1].test(r.body); }).length]; }).filter(function (x) { return x[1]; }).sort(function (a, b) { return b[1] - a[1]; });
+    $(id).innerHTML = tp.map(function (x) { var on = REV.topic === x[0] && REV.mood === mood; return '<button type="button" class="cchip' + (on ? ' on' : '') + '" style="--c:var(--' + (mood === 'good' ? 'nv' : 'red') + ')" data-topic="' + esc(x[0]) + '" data-tm="' + mood + '" aria-pressed="' + on + '">' + esc(x[0]) + '<b>' + x[1] + '</b></button>'; }).join('') || '<span class="cal-count">묶을 만한 단어가 없어요</span>';
+  };
+  topics('rvTopGood', 'good'); topics('rvTopBad', 'bad');
+
+  var by = {}; L.forEach(function (r) { (by[r.product] = by[r.product] || []).push(r); });
+  $('rvProds').innerHTML = '<table class="clist rv-tb"><thead><tr><th>제품</th><th>리뷰</th><th>평균 별점</th><th>3점 이하</th><th>많이 나온 이야기</th></tr></thead><tbody>' +
+    Object.keys(by).sort(function (a, b) { return by[b].length - by[a].length; }).map(function (n) {
+      var g = by[n], top = REV.TOPICS.map(function (x) { return [x[0], g.filter(function (r) { return x[1].test(r.body); }).length]; }).filter(function (x) { return x[1]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 3);
+      return '<tr class="row" data-prod="' + esc(n) + '"><td><b>' + esc(n) + '</b></td><td>' + g.length + '개</td><td>' + rvAvg(g) + '</td><td>' + g.filter(function (r) { return r.score && r.score <= 3; }).length + '개</td><td>' + esc(top.map(function (x) { return x[0] + ' ' + x[1]; }).join(' · ') || '-') + '</td></tr>';
+    }).join('') + '</tbody></table>';
+  rvListRender(L);
+}
+function rvListRender(L) {
+  L = L || rvBase();
+  var q = $('rvQ').value.trim().toLowerCase(), re = rvTopicRe(), sort = $('rvSort').value;
+  var cnt = function (m) { return L.filter(function (r) { return !m || rvMoodOf(r) === m; }).length; };
+  $('rvMood').innerHTML = [['', '전체'], ['good', '좋은 리뷰'], ['bad', '아쉬운 리뷰']].map(function (m) { return '<button type="button" class="' + (REV.mood === m[0] ? 'on' : '') + '" data-mood="' + m[0] + '" aria-pressed="' + (REV.mood === m[0]) + '">' + m[1] + ' ' + cnt(m[0]) + '</button>'; }).join('');
+  var list = L.filter(function (r) {
+    return (!REV.mood || rvMoodOf(r) === REV.mood) && (!REV.star || r.score === REV.star) && (!re || re.test(r.body)) && (!q || (r.body + ' ' + r.product).toLowerCase().indexOf(q) >= 0);
+  }).sort(function (a, b) {
+    var byDate = b.date.localeCompare(a.date);
+    return sort === 'low' ? (a.score || 9) - (b.score || 9) || byDate : sort === 'long' ? b.body.length - a.body.length : byDate;
+  });
+  $('rvCount').textContent = [REV.mood === 'good' ? '좋은 리뷰(4~5점)' : REV.mood === 'bad' ? '아쉬운 리뷰(1~3점)' : '', REV.star ? REV.star + '점' : '', REV.topic, q ? '"' + q + '"' : '', list.length + '개'].filter(String).join(' · ');
+  $('rvReset').hidden = !(REV.mood || REV.star || REV.topic || q);
+  $('rvList').innerHTML = list.slice(0, REV.shown).map(function (r) {
+    return '<li><div class="h"><span class="rv-st' + (r.score && r.score <= 3 ? ' low' : '') + '" aria-label="별점 ' + r.score + '점">' + rvStar(r.score) + '</span><span class="p">' + esc(r.product) + '</span><span>' + esc(r.date) + '</span>' + (r.kind ? '<span class="rv-tag">' + esc(r.kind) + '</span>' : '') + '</div><p>' + esc(r.body || '(내용 없음)') + '</p>' + '</li>';
+  }).join('') || '<li class="cal-count">조건에 맞는 리뷰가 없어요</li>';
+  $('rvMore').hidden = list.length <= REV.shown;
+}
+function rvFilter(all) { REV.shown = 30; if (all) rvRender(); else rvListRender(); }
+['rvPeriod', 'rvProd', 'rvFrom', 'rvTo'].forEach(function (id) { $(id).addEventListener('change', function () {
+  if (id === 'rvPeriod') {
+    var c = this.value === 'custom'; $('rvRange').hidden = !c;
+    if (c && !$('rvFrom').value) { var t = kstToday(); $('rvFrom').value = ymdOf(new Date(t.getFullYear(), t.getMonth(), 1)); $('rvTo').value = ymdOf(t); }
+  }
+  rvFilter(true);
+}); });
+['rvSort'].forEach(function (id) { $(id).addEventListener('change', function () { rvFilter(); }); });
+$('rvQ').addEventListener('input', function () { rvFilter(); });
+$('rvMore').addEventListener('click', function () { REV.shown += 30; rvListRender(); });
+$('rvReset').addEventListener('click', function () { REV.star = 0; REV.topic = ''; REV.mood = ''; $('rvQ').value = ''; rvFilter(true); });
+$('v-reviews').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-mood],[data-star],[data-topic],[data-prod]'); if (!b) return;
+  if (b.dataset.mood != null) { REV.mood = b.dataset.mood; REV.star = 0; }
+  else if (b.dataset.star) { REV.star = REV.star === +b.dataset.star ? 0 : +b.dataset.star; REV.mood = ''; }
+  else if (b.dataset.topic) { var on = REV.topic === b.dataset.topic && REV.mood === b.dataset.tm; REV.topic = on ? '' : b.dataset.topic; REV.mood = on ? '' : b.dataset.tm; REV.star = 0; }
+  else $('rvProd').value = $('rvProd').value === b.dataset.prod ? '' : b.dataset.prod;
+  rvFilter(true);
+});
+
+/* 엑셀(.xlsx)·CSV 읽기: 외부 라이브러리 없이 브라우저 기능만 써요 */
+function rvUnzip(buf) {
+  var v = new DataView(buf), u = new Uint8Array(buf), e = u.length - 22;
+  while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('엑셀 파일을 읽지 못했어요.');
+  var n = v.getUint16(e + 10, true), p = v.getUint32(e + 16, true), files = {};
+  for (var i = 0; i < n; i++) {
+    var nl = v.getUint16(p + 28, true), name = new TextDecoder().decode(u.subarray(p + 46, p + 46 + nl)), at = v.getUint32(p + 42, true);
+    files[name] = { m: v.getUint16(p + 10, true), at: at + 30 + v.getUint16(at + 26, true) + v.getUint16(at + 28, true), size: v.getUint32(p + 20, true) };
+    p += 46 + nl + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+  }
+  return function (name) {
+    var f = files[name]; if (!f) return Promise.resolve('');
+    var raw = u.subarray(f.at, f.at + f.size);
+    if (f.m === 0) return Promise.resolve(new TextDecoder().decode(raw));
+    return new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+  };
+}
+function rvXlsx(buf) {
+  var get = rvUnzip(buf), xml = function (t) { return new DOMParser().parseFromString(t, 'application/xml'); };
+  var tags = function (el, n) { return [].slice.call(el.getElementsByTagNameNS('*', n)); };
+  var text = function (el) { return tags(el, 't').filter(function (t) { return t.parentNode.localName !== 'rPh'; }).map(function (t) { return t.textContent; }).join(''); };
+  return Promise.all([get('xl/workbook.xml'), get('xl/_rels/workbook.xml.rels'), get('xl/sharedStrings.xml')]).then(function (r) {
+    var ss = r[2] ? tags(xml(r[2]), 'si').map(text) : [];
+    var paths = tags(xml(r[1]), 'Relationship').filter(function (x) { return /\/worksheet$/.test(x.getAttribute('Type')); }).map(function (x) { var t = x.getAttribute('Target'); return t[0] === '/' ? t.slice(1) : 'xl/' + t; });
+    return Promise.all(paths.map(get)).then(function (sheets) {
+      return sheets.map(function (s) {
+        return tags(xml(s), 'row').map(function (row) {
+          var out = [];
+          tags(row, 'c').forEach(function (c) {
+            var ref = (c.getAttribute('r') || '').replace(/\d/g, ''), i = ref ? ref.split('').reduce(function (a, ch) { return a * 26 + ch.charCodeAt(0) - 64; }, 0) - 1 : out.length;
+            var ty = c.getAttribute('t'), val = tags(c, 'v')[0];
+            out[i] = ty === 'inlineStr' ? text(c) : !val ? '' : ty === 's' ? ss[+val.textContent] || '' : val.textContent;
+          });
+          return Array.from(out, function (x) { return x == null ? '' : x; });
+        });
+      });
+    });
+  });
+}
+function rvCsv(t) {
+  var rows = [], row = [], cell = '', q = false; t = t.replace(/^\ufeff/, '');
+  for (var i = 0; i < t.length; i++) {
+    var c = t[i];
+    if (q) { if (c === '"') { if (t[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { row.push(cell); cell = ''; }
+    else if (c === '\n') { row.push(cell.replace(/\r$/, '')); rows.push(row); row = []; cell = ''; }
+    else cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+function rvDate(v) {
+  v = String(v || '').trim();
+  if (/^\d{5}(\.\d+)?$/.test(v)) return new Date(Math.floor(+v) * 864e5 - 2209161600000).toISOString().slice(0, 10);
+  var m = v.match(/^(\d{4}|\d{2})\D{1,2}(\d{1,2})\D{1,2}(\d{1,2})/) || v.match(/^(\d{4})(\d{2})(\d{2})/);
+  return m ? (m[1].length === 2 ? '20' + m[1] : m[1]) + '-' + pad(m[2]) + '-' + pad(m[3]) : '';
+}
+function rvHash(s) { var a = 5381, b = 52711; for (var i = 0; i < s.length; i++) { a = (a * 33 ^ s.charCodeAt(i)) >>> 0; b = (b * 31 + s.charCodeAt(i)) >>> 0; } return 'h' + a.toString(36) + '-' + b.toString(36); }
+/** 표 → 리뷰. 열 이름으로 찾고, 구매자 ID·주문번호 열은 읽지 않아요. */
+function rvParse(rows) {
+  var find = function (H, res, not) { for (var k = 0; k < res.length; k++) for (var i = 0; i < H.length; i++) if (res[k].test(H[i]) && !(not && not.test(H[i]))) return i; return -1; };
+  for (var h = 0; h < Math.min(15, rows.length); h++) {
+    var H = Array.from(rows[h], function (x) { return String(x || '').replace(/\s/g, ''); });
+    var no = /답글|답변|판매자|여부|일시|일자|등록일|작성일|번호|수$/;
+    var cBody = find(H, [/^(리뷰|구매평)?(상세)?내용$/, /(리뷰|구매평|후기).*내용/, /내용/], no), cScore = find(H, [/평점|별점/], /평균/);
+    if (cBody < 0 || cScore < 0) continue;
+    var cId = find(H, [/^(리뷰|구매평)(글)?(번호|ID)$/i]), cDate = find(H, [/^(리뷰|구매평)?(등록|작성)(일|일시|일자)$/, /(등록|작성)일/], /답글|답변|수정/);
+    var cProd = find(H, [/^상품명$/, /상품명|제품명/]), cKind = find(H, [/^리뷰(구분|유형|타입)$/]);
+    var at = function (r, i) { return i < 0 ? '' : String(r[i] == null ? '' : r[i]).trim(); }, seen = {};
+    return rows.slice(h + 1).filter(function (r) { return at(r, cBody) || at(r, cScore); }).map(function (r) {
+      var o = { date: rvDate(at(r, cDate)), score: Math.round(parseFloat(at(r, cScore).replace(/[^\d.]/g, ''))) || (at(r, cScore).match(/★/g) || []).length, product: at(r, cProd), body: at(r, cBody), kind: at(r, cKind) };
+      var id = at(r, cId).replace(/[^\w-]/g, '');
+      o.id = id.length >= 4 ? id : rvHash([o.date, o.product, o.score, o.body].join('|'));
+      return o;
+    }).filter(function (o) { if (seen[o.id]) return false; return seen[o.id] = true; });
+  }
+  return null;
+}
+function rvRead(file) {
+  return file.arrayBuffer().then(function (buf) {
+    var u = new Uint8Array(buf);
+    if (u[0] === 0xD0 && u[1] === 0xCF) throw new Error('비밀번호가 걸렸거나 옛날 형식(.xls)인 엑셀이에요. 엑셀에서 연 뒤 비밀번호 없이 "Excel 통합 문서(.xlsx)"로 저장해서 올려 주세요.');
+    if (u[0] === 0x50 && u[1] === 0x4B) return rvXlsx(buf);
+    var t; try { t = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { t = new TextDecoder('euc-kr').decode(buf); }
+    return [rvCsv(t)];
+  }).then(function (sheets) {
+    for (var i = 0; i < sheets.length; i++) { var r = rvParse(sheets[i]); if (r) return r; }
+    throw new Error('리뷰 내용과 평점 열을 찾지 못했어요. 스마트스토어센터 리뷰 관리에서 받은 엑셀인지 확인해 주세요.');
+  });
+}
+function rvSave(items) {
+  if (REV.mode === 'local') {
+    var map = {}; REV.items.concat(items.map(rvClean)).forEach(function (r) { map[r.id] = r; });
+    var before = REV.items.length, all = Object.keys(map).map(function (k) { return map[k]; });
+    try { localStorage.setItem(REV.LS, JSON.stringify(all)); } catch (e) { return Promise.reject(new Error('리뷰가 많아서 이 브라우저에 저장할 수 없어요. Apps Script를 업데이트한 뒤 올려 주세요.')); }
+    REV.items = all; rvRender();
+    return Promise.resolve({ added: all.length - before, updated: 0 });
+  }
+  var sum = { added: 0, updated: 0 }, i = 0;
+  var step = function () {
+    if (i >= items.length) return rvLoad().then(function () { return sum; });
+    var part = items.slice(i, i + 500); i += 500;
+    return deskApi('reviewImport', { code: state.code, editor: state.editor, items: part }).then(function (d) {
+      sum.added += d.added; sum.updated += d.updated; $('rvUp').textContent = '저장 중… ' + Math.min(i, items.length) + '/' + items.length; return step();
+    });
+  };
+  return step();
+}
+$('rvUp').addEventListener('click', function () { if (REV.mode) $('rvFile').click(); });
+$('rvFile').addEventListener('change', function () {
+  var f = this.files[0]; this.value = ''; if (!f) return;
+  var b = $('rvUp'); b.disabled = true; b.textContent = '읽는 중…';
+  var end = function () { b.disabled = false; b.textContent = '+ 리뷰 엑셀 올리기'; };
+  var fail = function (e) {
+    end(); calAuthErr(e);
+    $('rvNotice').innerHTML = '<div class="notice err">' + esc(e.message === 'NO_SERVER' ? '저장 서버에 연결하지 못했어요. 잠시 뒤 다시 올려 주세요.' : e.message) + '</div>';
+  };
+  rvRead(f).then(function (items) {
+    if (!items.length) throw new Error('파일에 리뷰가 없어요.');
+    var go = function () {
+      b.disabled = true; b.textContent = '저장 중…';
+      rvSave(items).then(function (d) { end(); toast('새 리뷰 ' + d.added + '개를 저장했어요' + (d.updated ? ' · 바뀐 리뷰 ' + d.updated + '개' : '')); }, fail);
+    };
+    if (REV.mode === 'server' && !state.code && !(window.google && google.script && google.script.run)) { end(); askLogin(go); } else go();
+  }).catch(fail);
+});
+
 /* ---------- 공유용 HTML 저장 (데이터를 파일 안에 넣은 저장본) ---------- */
 function saveSnapshot() {
   if (!state.data) return;
   var btn = $('saveBtn'); btn.disabled = true; btn.textContent = '저장 중…';
   var calP = deskApi('calList').then(function (d) { return d.items || []; }, function () { return CAL.items || []; });
   var docP = deskApi('docList').then(function (d) { return d.items || []; }, function () { return DOC.all || []; });
-  Promise.all([calP, docP]).then(function (r) {
+  var revP = deskApi('reviewList').then(function (d) { return d.items || []; }, function () { return REV.items || []; });
+  Promise.all([calP, docP, revP]).then(function (r) {
     if (state.edit) setEdit(false);
     hidePop(); hideEd();
     var data = JSON.parse(JSON.stringify(state.data)); data.editable = false;
@@ -1821,7 +2132,7 @@ function saveSnapshot() {
     var ct = root.querySelector('#connText'); if (ct) ct.textContent = '저장본 · ' + fmtTime(now.toISOString()) + ' 기준';
     var safe = function (o) { return JSON.stringify(o).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029'); };
     var inj = document.createElement('script');
-    inj.textContent = '\nwindow.__SNAPSHOT__ = ' + safe({ savedAt: now.toISOString(), cohort: state.cohort, cal: r[0], docs: r[1] }) + ';\nwindow.__PREVIEW__ = ' + safe(data) + ';\n';
+    inj.textContent = '\nwindow.__SNAPSHOT__ = ' + safe({ savedAt: now.toISOString(), cohort: state.cohort, cal: r[0], docs: r[1], reviews: r[2] }) + ';\nwindow.__PREVIEW__ = ' + safe(data) + ';\n';
     var main = body.querySelector('script:not([src])');
     body.insertBefore(inj, main);
     var html = '<!doctype html>\n' + root.outerHTML.split("var INF_URL = 'influencer/" + "index.html';").join("var INF_URL = 'https://dfangaiai-blip.github.io/dpang-dashboard/influencer/index.html';");
@@ -1842,7 +2153,7 @@ var INF_VIEWS = { 'inf-overview': '인플루언서 개요', 'inf-list': '인플�
 /* MD 파트가 만든 대시보드. 비밀번호와 데이터는 그 사이트에만 있고 여기에는 주소와 메뉴 이름만 둬요. */
 var MD_URL = 'https://dfang-md-daily.pages.dev/';
 var MD_VIEWS = {}; document.querySelectorAll('.side-nav a[data-nav^="md-"]').forEach(function (a) { MD_VIEWS[a.dataset.nav] = a.textContent.trim(); });
-var VIEWS = { progress: '서포터즈 진행현황', members: '서포터즈 정보', messages: '서포터즈 안내 메세지', guide: '서포터즈 가이드라인', cost: '서포터즈 마케팅 비용', calendar: '통합 캘린더' };
+var VIEWS = { progress: '서포터즈 진행현황', members: '서포터즈 정보', messages: '서포터즈 안내 메세지', guide: '서포터즈 가이드라인', cost: '서포터즈 마케팅 비용', calendar: '통합 캘린더', reviews: '스마트스토어 리뷰' };
 function showView() {
   var v = CUR_VIEW;
   if (!VIEWS[v] && !INF_VIEWS[v] && !MD_VIEWS[v]) v = CUR_VIEW = window.__SNAPSHOT__ ? 'progress' : 'md-home-main'; /* 첫 화면은 홈. 공유용 저장본은 비밀번호 없이 보이는 진행현황부터 */
@@ -1860,7 +2171,8 @@ function showView() {
   document.title = (VIEWS[v] || INF_VIEWS[v] || MD_VIEWS[v]) + ' | dfang';
   document.body.classList.remove('side-open'); $('menuBtn').setAttribute('aria-expanded', 'false');
   if (v === 'calendar' && window.calInit) window.calInit();
-  if (VIEWS[v] && v !== 'calendar' && v !== 'progress' && state.data) deskRefresh();
+  if (v === 'reviews' && window.revInit) window.revInit();
+  if (VIEWS[v] && v !== 'calendar' && v !== 'progress' && v !== 'reviews' && state.data) deskRefresh();
   window.scrollTo(0, 0);
 }
 var infShown = '';
