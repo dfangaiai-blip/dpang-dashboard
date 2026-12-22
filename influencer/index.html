@@ -238,10 +238,9 @@ body.embed .crumb{display:none}
     <div class="grp"><div class="gh"><span class="gi" style="background:#8d70cf"><svg class="ico"><use href="#i-db"/></svg></span>데이터</div>
       <ul><li><button type="button" id="sAdd">인플루언서 추가</button></li>
           <li><button type="button" id="sImport">시트에서 가져오기</button></li>
-          <li><button type="button" id="sExport">CSV 내보내기</button></li>
-          <li><button type="button" id="sConn">저장소 연결</button></li></ul></div>
+          <li><button type="button" id="sExport">CSV 내보내기</button></li></ul></div>
   </nav>
-  <div class="sbox"><b>디팡 운영 데스크</b><span>데이터는 구글 시트 “대시보드DB” 탭에 저장되고, 누가 고쳐도 팀원 모두에게 반영됩니다.</span></div>
+  <div class="sbox"><b>디팡 운영 데스크</b><span>데이터는 구글 시트 “협업 인플루언서” 탭에 저장되고, 누가 고쳐도 팀원 모두에게 반영됩니다.</span></div>
 </aside>
 <div id="dim"></div>
 
@@ -262,8 +261,9 @@ body.embed .crumb{display:none}
     </div>
   </section>
 
-  <div class="card" id="localBox" hidden style="margin-top:14px;padding:14px 18px;border-left:4px solid #e0a100"><b>미리보기 모드</b> <span class="desc">공유 저장소가 아직 연결되지 않아 고친 내용이 이 브라우저에만 저장돼요. 왼쪽 메뉴 데이터 › 저장소 연결에서 Apps Script 주소를 넣으면 팀 공유가 켜집니다.</span></div>
-  <div class="card" id="seedBox" hidden style="margin-top:14px;padding:16px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between"><span><b>저장소가 비어 있어요.</b> <span class="desc">구글 시트에서 정리한 디팡 인플루언서 270명을 한 번에 올릴까요?</span></span><button class="btn solid" type="button" id="seedGo">270명 올리기</button></div>
+  <div class="card" id="localBox" hidden style="margin-top:14px;padding:14px 18px;border-left:4px solid #e0a100"><b>미리보기 모드</b> <span class="desc">Apps Script에 새 코드가 아직 배포되지 않아 고친 내용이 이 브라우저에만 저장돼요. 배포하면 이 칸은 저절로 사라지고, 여기서 고친 내용도 팀 시트에 올릴 수 있어요.</span></div>
+  <div class="card" id="failBox" hidden style="margin-top:14px;padding:14px 18px;border-left:4px solid #e0a100"><b>팀 시트에 연결하지 못했어요</b> <span class="desc">마지막으로 불러온 내용을 보여주고 있어요. 30초마다 다시 연결합니다.</span></div>
+  <div class="card" id="seedBox" hidden style="margin-top:14px;padding:16px 18px"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between"><span><b id="seedT"></b> <span class="desc" id="seedD"></span></span><span style="display:flex;gap:8px"><button class="btn" type="button" id="seedNo">올리지 않기</button><button class="btn solid" type="button" id="seedGo"></button></span></div></div>
   <section class="panel" id="p-overview">
     <div class="metrics">
       <button type="button" class="metric" data-go="list"><span class="ml">전체 인플루언서</span><svg class="ico"><use href="#i-users"/></svg><span class="mn" id="kTotal">0</span><span class="mnote" id="kTotalN"></span></button>
@@ -364,12 +364,14 @@ body.embed .crumb{display:none}
     <div class="row"><button class="btn" type="button" id="iCancel">취소</button><button class="btn solid" type="submit">가져오기</button></div>
   </form>
 </dialog>
-<dialog id="conn">
-  <form id="connF">
-    <h2>저장소 연결</h2>
-    <p class="desc" style="margin:0">구글 시트의 Apps Script를 웹 앱으로 배포해서 나온 주소(https://script.google.com/macros/s/…/exec)를 넣으세요. 이 주소가 들어가면 모든 팀원이 같은 데이터를 보고 고칩니다.</p>
-    <label>Apps Script 웹 앱 주소<input id="apiIn" type="url" placeholder="https://script.google.com/macros/s/…/exec"></label>
-    <div class="row"><button class="btn" type="button" id="connX">닫기</button><button class="btn solid" type="submit">저장</button></div>
+<dialog id="login">
+  <form id="loginF">
+    <h2>편집 코드 확인</h2>
+    <p class="desc" style="margin:0">운영 데스크 편집 모드와 같은 코드예요. 한 번 넣으면 창을 닫을 때까지 다시 묻지 않아요.</p>
+    <label>이름<input id="lgName" required maxlength="30" autocomplete="off"></label>
+    <label>편집 코드<input id="lgCode" type="password" required autocomplete="off"></label>
+    <p id="lgErr" class="desc" role="alert" style="margin:0;color:#c92a2a"></p>
+    <div class="row"><button class="btn" type="button" id="lgX">취소</button><button class="btn solid" type="submit" id="lgOk">확인</button></div>
   </form>
 </dialog>
 <div id="toast" role="status"></div>
@@ -398,21 +400,48 @@ const isHttps=u=>/^https:\/\//.test(u||'');
 let rows=[],db=null,view='overview',f={plat:'',status:'',q:'',month:'',sort:'status',dir:1},limit=60,editing=null;
 const all=()=>rows.filter(x=>!x.brand||x.brand==='디팡'||x.brand==='공통');
 
-const API_BAKED='';
-const API=()=>{if(API_BAKED)return API_BAKED;try{return localStorage.getItem('infl-api')||''}catch(e){return''}};
+const API_URL='https://script.google.com/macros/s/AKfycbwMHqKYBMPgsdhUbw_eZzKx8ypIIaObeH2c8l44vosKVt5RrgtozcVv0rwY7gYz7oyIvA/exec'; /* 운영 데스크와 같은 Apps Script */
 const LS='infl-dash-local';
-const lsSave=()=>{if(!API())try{localStorage.setItem(LS,JSON.stringify(rows))}catch(e){}};
+/* mode: wait(연결 중) · team(팀 시트에 저장) · local(Apps Script에 인플루언서 기능이 아직 없음, 이 브라우저에만 저장) */
+let mode='wait',empty=false,ver=0,busy=0;
+const lsGet=()=>{try{return JSON.parse(localStorage.getItem(LS)||'null')}catch(e){return null}};
+const lsSave=()=>{try{localStorage.setItem(LS,JSON.stringify(rows))}catch(e){}};
+const lsDone=()=>{try{const v=localStorage.getItem(LS);if(v){localStorage.setItem(LS+'-old',v);localStorage.removeItem(LS)}}catch(e){}};
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-async function post(b){const r=await fetch(API(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)});const j=await r.json();if(!j.ok)throw new Error(j.error||'저장 실패');return j}
-async function save(r){r.updated=Date.now();r.brand='디팡';const i=rows.findIndex(x=>x.id===r.id);if(i<0)rows.push(r);else rows[i]=r;render();
-  if(API()){try{await post({op:'upsert',row:r})}catch(e){toast('저장 실패: 인터넷 연결이나 저장소 주소를 확인해 주세요')}}else lsSave()}
-async function remove(id){rows=rows.filter(x=>x.id!==id);render();if(API()){try{await post({op:'delete',id})}catch(e){toast('삭제 실패: 연결을 확인해 주세요')}}else lsSave()}
+const kst=t=>new Date((+t||0)+324e5).toISOString().slice(0,16).replace('T',' ');
+/* 편집 코드는 운영 데스크의 "편집 모드"와 같은 것을 같이 써요 */
+let memAuth=null;
+const auth=()=>{try{const a=JSON.parse(sessionStorage.getItem('spEdit')||'null');if(a&&a.code)return a}catch(e){}return memAuth};
+async function post(action,b={}){const a=auth()||{};const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({code:a.code,editor:a.editor,...b,action})});
+  if(!r.ok)throw new Error('인터넷 연결을 확인해 주세요');const j=await r.json();if(!j.ok){const e=new Error(j.error||'저장 실패');e.server=true;throw e}return j.data}
+const why=e=>{if(e.server&&/편집 코드/.test(e.message)){memAuth=null;try{sessionStorage.removeItem('spEdit')}catch(x){}}return e.server?e.message:'인터넷 연결을 확인하고 다시 눌러 주세요'};
+/* 고치기 전에: 연결 확인 → 편집 코드 확인. 준비되면 true */
+let loginDone=null;
+async function ready(forSeed){if(mode==='local')return true;
+  if(mode==='wait'){toast('팀 시트에 연결하는 중이에요. 잠시 후 다시 눌러 주세요');return false}
+  if(empty&&!forSeed){toast('먼저 위의 “팀 시트에 올리기”를 눌러 주세요');return false}
+  if(auth())return true;
+  $('lgErr').textContent='';$('lgCode').value='';try{$('lgName').value=localStorage.getItem('spEditor')||''}catch(e){}
+  document.body.classList.remove('open');$('login').showModal();($('lgName').value?$('lgCode'):$('lgName')).focus();
+  return new Promise(r=>{loginDone=r})}
+/* 바뀐 칸만 보내서, 같은 사람을 동시에 고쳐도 서로의 내용을 덮어쓰지 않게 해요 */
+async function save(r,isNew){const old=rows.find(x=>x.id===r.id);
+  if(mode==='local'){r.updated=Date.now();r.brand='디팡';if(old)rows[rows.indexOf(old)]=r;else rows.push(r);lsSave();render();return true}
+  const item={id:r.id};for(const k in F)if(isNew||String(r[k]??'')!==String(old?.[k]??''))item[k]=r[k]??'';
+  if(!isNew&&Object.keys(item).length===1)return true;
+  busy++;try{const n=norm(await post('infSave',{item,isNew:!!isNew}));ver++;const i=rows.findIndex(x=>x.id===n.id);if(i<0)rows.push(n);else rows[i]=n;return true}
+  catch(e){toast('저장하지 못했어요: '+why(e));return false}finally{busy--;render()}}
+async function remove(id){
+  if(mode==='local'){rows=rows.filter(x=>x.id!==id);lsSave();render();return true}
+  busy++;try{await post('infDelete',{id});ver++;rows=rows.filter(x=>x.id!==id);return true}
+  catch(e){toast('삭제하지 못했어요: '+why(e));return false}finally{busy--;render()}}
+async function upload(list){let a=0,u=0;busy++;try{for(let i=0;i<list.length;i+=500){const d=await post('infImport',{items:list.slice(i,i+500).map(x=>({...x,updatedAt:x.updated?kst(x.updated):''}))});a+=d.added;u+=d.updated}ver++}finally{busy--}return{added:a,updated:u}}
 
 function go(v,opts){view=VIEWS[v]?v:'overview';if(opts){Object.assign(f,{plat:'',status:'',q:'',month:''},opts);syncF()}limit=60;
   if(location.hash.slice(1)!==view)history.replaceState(null,'','#'+view);
   document.body.classList.remove('open');render();scrollTo({top:0});
   if(window.self!==window.top)try{parent.postMessage({infView:view},'*')}catch(e){}}
-addEventListener('message',e=>{const d=e.data||{};if(d.infGo&&VIEWS[d.infGo]&&d.infGo!==view)go(d.infGo,{});if(d.infAct&&/^s(Add|Import|Export|Conn)$/.test(d.infAct)&&document.getElementById(d.infAct))document.getElementById(d.infAct).click()});
+addEventListener('message',e=>{const d=e.data||{};if(d.infGo&&VIEWS[d.infGo]&&d.infGo!==view)go(d.infGo,{});if(d.infAct&&/^s(Add|Import|Export)$/.test(d.infAct)&&document.getElementById(d.infAct))document.getElementById(d.infAct).click()});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==view)go(h,{})});
 function syncF(){$('fMonth').value=f.month;$('fPlat').value=f.plat;$('fStatus').value=f.status;$('q').value=f.q;const sv=f.sort+':'+f.dir;if([...$('fSort').options].some(o=>o.value===sv))$('fSort').value=sv}
 
@@ -518,23 +547,26 @@ function renderTime(B){
 $('fSort').addEventListener('change',e=>{const[k,d]=e.target.value.split(':');f.sort=k;f.dir=+d;render()});
 $('reset').onclick=()=>{Object.assign(f,{plat:'',status:'',q:'',month:''});$('gs').value='';syncF();render()};
 $('more').onclick=()=>{limit+=100;render()};
-$('tb').addEventListener('change',e=>{if(!e.target.classList.contains('ss'))return;const r=rows.find(x=>x.id===e.target.dataset.id);if(!r)return;
-  save({...r,status:e.target.value,date:e.target.value==='미제안'?r.date:today()});toast(`${r.name} → ${e.target.value}`)});
+$('tb').addEventListener('change',async e=>{if(!e.target.classList.contains('ss'))return;const r=rows.find(x=>x.id===e.target.dataset.id);if(!r)return;
+  const st=e.target.value;if(!await ready()){render();return}e.target.disabled=true;
+  if(await save({...(rows.find(x=>x.id===r.id)||r),status:st,date:st==='미제안'?r.date:today()}))toast(`${r.name} → ${st}`)});
 $('mbtn').onclick=()=>{const o=document.body.classList.toggle('open');$('mbtn').setAttribute('aria-expanded',o)};
 $('dim').onclick=()=>document.body.classList.remove('open');
 
 const F={name:'fName',handle:'fHandle',platform:'fPlatform',followers:'fFollowers',category:'fCat',status:'fSt',product:'fProduct',amount:'fAmount',date:'fDate',contact:'fContact',url:'fUrl',review:'fReview',memo:'fMemo'};
-function openEdit(r){editing=r||null;$('dlgT').textContent=r?'인플루언서 수정':'인플루언서 추가';$('bDel').hidden=!r;$('bDel').textContent='삭제';
+async function openEdit(r){if(!await ready())return;if(r)r=rows.find(x=>x.id===r.id)||r;editing=r||null;$('dlgT').textContent=r?'인플루언서 수정':'인플루언서 추가';$('bDel').hidden=!r;$('bDel').textContent='삭제';
   const d=r||{platform:f.plat||'인스타그램',status:view==='deals'?'협찬 진행':'미제안'};
   for(const k in F)$(F[k]).value=d[k]||'';document.body.classList.remove('open');$('dlg').showModal();$('fName').focus()}
 $('bAdd').onclick=$('bAdd2').onclick=$('sAdd').onclick=()=>openEdit();
 $('bCancel').onclick=()=>$('dlg').close();
-$('frm').addEventListener('submit',e=>{e.preventDefault();const o={...(editing||{id:newId(),created:Date.now()})};
+let saving=false;
+$('frm').addEventListener('submit',async e=>{e.preventDefault();if(saving)return;const was=editing,o={...(was||{id:newId()})};
   for(const k in F)o[k]=$(F[k]).value.trim();o.followers=parseN(o.followers);o.amount=parseN(o.amount);
-  save(o);$('dlg').close();toast(editing?'수정했어요':'추가했어요')});
+  const b=$('frm').querySelector('[type=submit]');saving=true;b.disabled=true;b.textContent='저장 중…';
+  const ok=await save(o,!was);saving=false;b.disabled=false;b.textContent='저장';if(ok){$('dlg').close();toast(was?'수정했어요':'추가했어요')}});
 let delArm=0;
-$('bDel').onclick=()=>{if(!editing)return;if(Date.now()-delArm>3000){delArm=Date.now();$('bDel').textContent='한 번 더 누르면 삭제';return}
-  remove(editing.id);$('dlg').close();toast('삭제했어요')};
+$('bDel').onclick=async()=>{if(!editing||saving)return;if(Date.now()-delArm>3000){delArm=Date.now();$('bDel').textContent='한 번 더 누르면 삭제';return}
+  saving=true;const ok=await remove(editing.id);saving=false;if(ok){$('dlg').close();toast('삭제했어요')}};
 
 const MAP=[['amount',/금액|단가|비용|price/i],['product',/제품|사이즈|상품|품목/i],['review',/후기|리뷰|review/i],['name',/이름|닉네임|채널명|name/i],['platform',/플랫폼|채널|sns|매체/i],
  ['handle',/아이디|계정|핸들|handle/i],['url',/링크|url|주소|link/i],['followers',/팔로워|구독자|follower/i],['category',/카테고리|분야|전문|구분|category/i],
@@ -555,15 +587,16 @@ function mapRows(tb,fixed){if(tb.length<2)return[];const H=tb[0].map(h=>h.trim()
     if(o.url&&!/^https?:\/\//.test(o.url)&&/\./.test(o.url))o.url='https://'+o.url;
     if(extra.length)o.memo=[o.memo,...extra].filter(Boolean).join(' · ');return o}).filter(o=>o.name)}
 const prev=()=>{const m=mapRows(parseTable($('iText').value),$('iPlat').value);$('iPrev').textContent=m.length?`${m.length}명을 읽었어요. 예: ${m.slice(0,3).map(x=>x.name+' ('+x.platform+', '+x.status+')').join(', ')}`:''};
-$('sImport').onclick=()=>{document.body.classList.remove('open');$('imp').showModal();$('iText').focus()};
+$('sImport').onclick=async()=>{if(!await ready())return;document.body.classList.remove('open');$('imp').showModal();$('iText').focus()};
 $('iCancel').onclick=()=>$('imp').close();
 $('iText').addEventListener('input',prev);$('iPlat').addEventListener('change',prev);
 $('iFile').addEventListener('change',async e=>{const fl=e.target.files[0];if(fl){$('iText').value=await fl.text();prev()}});
 $('impF').addEventListener('submit',async e=>{e.preventDefault();const m=mapRows(parseTable($('iText').value),$('iPlat').value);if(!m.length){toast('읽을 수 있는 행이 없어요. 제목 줄을 포함했는지 확인해 주세요');return}
-  $('imp').close();$('iText').value='';$('iPrev').textContent='';
-  const have=new Set(rows.map(x=>(x.platform+'|'+x.name).toLowerCase()));let added=0;const fresh=[];
-  for(const o of m){const kk=(o.platform+'|'+o.name).toLowerCase();if(have.has(kk))continue;have.add(kk);o.updated=Date.now();rows.push(o);fresh.push(o);added++}
-  if(API()&&fresh.length){try{await post({op:'bulk',rows:fresh})}catch(err){toast('저장 실패: 연결을 확인해 주세요')}}else lsSave();render();toast(`${added}명 추가 (중복 ${m.length-added}명 건너뜀)`)});
+  const have=new Set(rows.map(x=>(x.platform+'|'+x.name).toLowerCase())),fresh=[];
+  for(const o of m){const kk=(o.platform+'|'+o.name).toLowerCase();if(have.has(kk))continue;have.add(kk);o.updated=Date.now();fresh.push(o)}
+  if(mode==='local'){rows.push(...fresh);lsSave()}
+  else if(fresh.length){try{await upload(fresh)}catch(err){toast('가져오지 못했어요: '+why(err));return}rows.push(...fresh);pull()}
+  $('imp').close();$('iText').value='';$('iPrev').textContent='';render();toast(`${fresh.length}명 추가 (중복 ${m.length-fresh.length}명 건너뜀)`)});
 
 $('sExport').onclick=async()=>{const K=['name','handle','platform','followers','category','status','product','amount','date','url','review','contact','memo'];
   const L=['이름','계정','채널','팔로워','카테고리','진행 단계','협찬 제품','협찬 금액','최근 연락일','링크','후기 링크','연락처','메모'];
@@ -572,18 +605,45 @@ $('sExport').onclick=async()=>{const K=['name','handle','platform','followers','
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='디팡_인플루언서_'+today()+'.csv';document.body.appendChild(a);a.click();a.remove();toast('CSV를 내려받았어요')};
 
 const SEED=JSON.parse($('seed').textContent);
-const norm=x=>{x.followers=+x.followers||0;x.amount=+x.amount||0;x.updated=+x.updated||0;x.created=+x.created||0;return x};
+const norm=x=>{x.followers=parseN(x.followers);x.amount=parseN(x.amount);x.updated=x.updatedAt?Date.parse(x.updatedAt.replace(' ','T')+':00+09:00')||0:+x.updated||0;
+  if(!ST.some(s=>s.k===x.status))x.status=normSt(x.status);if(!PL.includes(x.platform))x.platform=normPl(x.platform,x.url);return x};
 const setSync=(t,live)=>{$('sync').textContent=t;$('dot').classList.toggle('live',!!live)};
+const SEED_T=Math.max(...SEED.map(x=>+x.updated||0));
+/* 연결 전에 이 브라우저에만 저장해 둔 수정 중 팀 시트에 없는 것 */
+const pending=()=>{const by=new Map(rows.map(x=>[x.id,x]));return(lsGet()||[]).filter(x=>{if(!(+x.updated>SEED_T))return false;const s=by.get(x.id);return!s||kst(s.updated)<kst(x.updated)})};
+let upList=[];
+function boxes(){
+  $('localBox').hidden=mode!=='local';$('failBox').hidden=true;
+  upList=mode!=='team'?[]:empty?rows:pending();$('seedBox').hidden=!upList.length;$('seedNo').hidden=empty;
+  if(!upList.length)return;
+  $('seedT').textContent=empty?'팀 시트가 아직 비어 있어요.':'이 컴퓨터에만 저장된 수정이 있어요.';
+  $('seedD').textContent=empty?`지금 보이는 인플루언서 ${upList.length}명을 한 번만 올리면 그다음부터 팀 모두가 같은 목록을 봐요.`:`${upList.slice(0,3).map(x=>x.name).join(', ')}${upList.length>3?' 등':''} ${upList.length}명을 팀 시트에 올릴까요?`;
+  $('seedGo').textContent=empty?`${upList.length}명 팀 시트에 올리기`:'팀 시트에 올리기'}
 let pulling=false;
-async function pull(){if(pulling)return;pulling=true;try{const u=API();const r=await fetch(u+(u.includes('?')?'&':'?')+'t='+Date.now());const j=await r.json();
-  rows=(j.rows||[]).map(norm);setSync('팀 공유 · 자동 저장',true);$('seedBox').hidden=rows.length>0;render()}catch(e){setSync('저장소 연결 실패 · 다시 시도 중')}pulling=false}
-$('seedGo').onclick=async()=>{$('seedGo').disabled=true;$('seedGo').textContent='올리는 중…';try{await post({op:'bulk',rows:SEED.map(x=>({...x,brand:'디팡'}))});await pull();toast(SEED.length+'명을 올렸어요')}catch(e){toast('올리기 실패: '+e.message);$('seedGo').disabled=false;$('seedGo').textContent='다시 시도'}};
-$('sConn').onclick=()=>{document.body.classList.remove('open');$('apiIn').value=API();$('apiIn').disabled=!!API_BAKED;$('conn').showModal()};
-$('connX').onclick=()=>$('conn').close();
-$('connF').addEventListener('submit',e=>{e.preventDefault();if(API_BAKED){$('conn').close();return}try{localStorage.setItem('infl-api',$('apiIn').value.trim())}catch(err){}location.reload()});
+async function pull(){if(pulling||busy)return;pulling=true;const v=ver;
+  try{const d=await post('infList');if(v===ver&&!busy){mode='team';empty=!d.items.length;rows=empty?(lsGet()||SEED).map(x=>norm({...x})):d.items.map(norm);
+      setSync(empty?'팀 시트 연결됨 · 올리기 필요':'팀 공유 · 자동 저장',true);boxes();render()}}
+  catch(e){if(e.server&&/알 수 없는 요청/.test(e.message)){if(mode!=='local'){mode='local';rows=(lsGet()||SEED).map(x=>norm({...x}));setSync('미리보기 · 이 브라우저에만 저장');boxes();render()}}
+    else{setSync('연결 실패 · 다시 시도 중');$('failBox').hidden=false}}
+  pulling=false}
+$('seedGo').onclick=async()=>{if(!await ready(true)||!upList.length)return;const b=$('seedGo');b.disabled=true;b.textContent='올리는 중…';
+  try{const d=await upload(upList);lsDone();toast(`${d.added+d.updated}명을 팀 시트에 올렸어요`)}catch(e){toast('올리지 못했어요: '+why(e))}
+  b.disabled=false;boxes();await pull()};
+$('seedNo').onclick=()=>{lsDone();boxes()};
+const loginEnd=ok=>{const f=loginDone;loginDone=null;if($('login').open)$('login').close();if(f)f(ok)};
+$('lgX').onclick=()=>loginEnd(false);$('login').addEventListener('close',()=>loginEnd(false));
+$('loginF').addEventListener('submit',async e=>{e.preventDefault();const a={code:$('lgCode').value,editor:$('lgName').value.trim()};$('lgOk').disabled=true;$('lgErr').textContent='';
+  try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'check',code:a.code})});const j=await r.json();
+    if(!j.ok)$('lgErr').textContent='편집 코드가 맞지 않아요.';
+    else{memAuth=a;try{sessionStorage.setItem('spEdit',JSON.stringify(a));localStorage.setItem('spEditor',a.editor)}catch(x){}
+      ver++;try{const d=await post('infList');if(d.items.length){rows=d.items.map(norm);render()}}catch(x){}
+      loginEnd(true)}}
+  catch(x){$('lgErr').textContent='인터넷 연결을 확인해 주세요.'}$('lgOk').disabled=false});
 view=VIEWS[location.hash.slice(1)]?location.hash.slice(1):'overview';syncF();
-if(API()){rows=[];render();pull();setInterval(()=>{if(!document.querySelector('dialog[open]')&&document.activeElement?.tagName!=='SELECT'&&!document.hidden)pull()},30000);addEventListener('visibilitychange',()=>{if(!document.hidden)pull()})}
-else{try{rows=JSON.parse(localStorage.getItem(LS)||'null')||SEED.map(x=>({...x}))}catch(e){rows=SEED.map(x=>({...x}))}setSync('미리보기 · 이 브라우저에만 저장');$('localBox').hidden=false;render()}
+rows=(lsGet()||SEED).map(x=>norm({...x}));setSync('팀 시트에 연결하는 중');render();pull();
+const idle=()=>!document.hidden&&innerWidth>0&&!document.querySelector('dialog[open]')&&document.activeElement?.tagName!=='SELECT';
+setInterval(()=>{if(idle())pull()},30000);
+document.addEventListener('visibilitychange',()=>{if(idle())pull()});
 setInterval(()=>{if(view==='overview')render()},60000);
 }
 </script>
