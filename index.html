@@ -1989,7 +1989,7 @@ window.addEventListener('message', function (e) {
 function showView() {
   document.body.classList.toggle('locked', LOCKED);
   if (LOCKED) { document.querySelectorAll('main > .view').forEach(function (n) { n.hidden = n.id !== 'v-gate'; }); document.title = '대시보드 열기 | dfang'; drawGate(); return; }
-  if (!booted) { booted = true; load(); if (PASS && !ADS.html) openAds(); }
+  if (!booted) { booted = true; load(); openInv(); if (PASS && !ADS.html) openAds(); }
   var v = CUR_VIEW, toMembers = v === 'members'; /* 서포터즈 정보는 진행현황 화면 아래로 합침 */
   if (toMembers) v = CUR_VIEW = 'progress';
   if (v === 'inf-pitch') { v = CUR_VIEW = 'inf-list'; setHash(v); } /* 목록에 합친 옛 메뉴 주소 */
@@ -2047,9 +2047,22 @@ $('dim').addEventListener('click', function () { document.body.classList.remove(
 function mdRaw(raw) { $('v-md').classList.toggle('raw', raw); $('mdRaw').textContent = raw ? '메뉴 합쳐 보기' : '원래 화면 보기'; }
 $('mdRaw').addEventListener('click', function () { mdRaw(!$('v-md').classList.contains('raw')); });
 document.querySelectorAll('.mdg a:not(#mdInv):not(#calcLink)').forEach(function (a) { a.addEventListener('click', function () { mdRaw(false); }); });
-/* 재고관리 주소는 MD 비밀번호 안쪽에만 있어서 여기에 적지 않고, MD 메뉴를 펼쳐서 누르게 해요. */
+/* 재고관리 주소는 공개 페이지에 그대로 보이지 않게 공유 비밀번호로 잠가 뒀어요. 첫 화면 비밀번호를 넣으면 풀려서 바로 열려요.
+   공유 비밀번호나 재고관리 주소를 바꾸면 INV_LOCK도 다시 만들어야 해요(salt 16 + iv 12 + AES-GCM, PBKDF2-SHA256 60만 번, base64).
+   풀지 못하면 예전처럼 MD 메뉴를 펼쳐서 거기서 누르게 해요. */
+var INV_LOCK = 'Tjf4r0CX2otbg9ql1nLCJirW8nrMx7DRMqaffZXqgoHgNAq0neaDakIVs0T1mLEADVq8hY9kK3Dxg8CqOToQKmMvIQeamBfy2+6MEOczuS76roDsteCjQ/9gf0/yWyX+l7RjZlMlGbPuG/QlB+lXzkM+OFFb8QqhjzC+nyh9xn3xpXPM+AjCT2A0OvoS9WCjlVZXR+yTObgCkXB+', INV_URL = '';
+function openInv() {
+  if (!PASS || !window.crypto || !crypto.subtle) return;
+  var raw = Uint8Array.from(atob(INV_LOCK), function (c) { return c.charCodeAt(0); });
+  crypto.subtle.importKey('raw', new TextEncoder().encode(PASS), 'PBKDF2', false, ['deriveKey']).then(function (b) {
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: raw.slice(0, 16), iterations: 600000, hash: 'SHA-256' }, b, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  }).then(function (k) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: raw.slice(16, 28) }, k, raw.slice(28)); }).then(function (d) {
+    var u = new TextDecoder().decode(d); if (u.indexOf('https://script.google.com/') === 0) INV_URL = u;
+  }).catch(function () {});
+}
 $('mdInv').addEventListener('click', function (e) {
   e.preventDefault(); e.stopPropagation();
+  if (INV_URL) { document.body.classList.remove('side-open'); $('menuBtn').setAttribute('aria-expanded', 'false'); window.open(INV_URL, '_blank', 'noopener'); return; }
   if (!MD_VIEWS[CUR_VIEW]) goView('md-home-main');
   mdRaw(true); document.body.classList.remove('side-open'); $('menuBtn').setAttribute('aria-expanded', 'false');
   toast('MD 메뉴 맨 아래 "재고관리"를 누르면 새 창으로 열려요');
