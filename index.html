@@ -266,48 +266,14 @@ body.inf main.wrap{padding:0;max-width:none}
 .gate form button:disabled{opacity:.6;cursor:default}
 .gate output{display:block;min-height:20px;margin-top:12px;font-size:13px;color:var(--red)}.gate output.wait{color:var(--muted)}
 .gate a{font-size:12.5px;color:var(--muted)}
-/* ===== SNS 통합 캘린더 ===== */
+/* ===== 입력창 공통 ===== */
 #loginBg{z-index:110}.toast{z-index:120!important}
-.cal .card-h{padding-bottom:6px}
-.cal-acts{display:flex;gap:8px;align-items:center}
-.cal-acts .btn{display:inline-flex;align-items:center;text-decoration:none}
-.cal-acts .btn[hidden]{display:none}
 .btn.pri:hover{background:var(--green2)}
 .btn.sq{width:36px;padding:0;font-size:18px;line-height:1}
 .btn.del{color:var(--red);border-color:#f3c1bc}
-.cal-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 19px}
-.cal-filters{flex:1}
-.cal-nav,.cal-filters{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.cal-filters label{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);font-weight:600}
-.cal-filters .search{min-width:240px;flex:0 1 320px}
-.cal .sel{height:36px;border:1px solid var(--line);border-radius:9px;padding:0 8px;background:#fff;font-weight:700;font-size:13px}
-.cal-range{font-size:13px;color:var(--muted);font-weight:700;margin-left:6px}
-.cal-count{font-size:12.5px;color:var(--muted);font-weight:600}
-.cal-chips{display:flex;gap:6px;flex-wrap:wrap;padding:4px 19px 12px}
 .cchip{border:1px solid var(--line);border-left:3px solid var(--c,#8a9099);background:#fff;border-radius:7px;padding:4px 9px;font-size:12px;font-weight:700;color:#444}
 .cchip b{font-weight:800;margin-left:3px}
 .cchip.on{background:var(--ink);color:#fff;border-color:var(--ink);border-left-color:var(--c,var(--ink))}
-.cal-body{padding:0 19px 19px}
-.cgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--line);gap:1px}
-.cgrid .dow{background:#f7f8fa;text-align:center;font-size:12px;font-weight:700;color:var(--muted);padding:8px 0}
-.cgrid .dow.sat{color:var(--blue)}.cgrid .dow.sun{color:var(--red)}
-.cday{background:#fff;min-height:112px;padding:6px 6px 8px;display:flex;flex-direction:column;gap:3px;min-width:0}
-.cday.out{background:#f6f7f4}.cday.out .dn{color:#a0a5ab}
-.cday .dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}
-.cday .dn{font-size:12px;font-weight:700;color:#333;min-width:22px;height:22px;display:grid;place-items:center;border-radius:6px}
-.cday.today .dn{background:var(--green);color:#fff}
-.cday .plus{border:0;background:none;color:#9aa0a8;font-size:15px;line-height:1;padding:2px 5px;border-radius:5px;opacity:.7}
-.cday .plus:hover{background:var(--mint);color:var(--green);opacity:1}
-.cday.wk{min-height:340px}
-.cev{display:block;width:100%;text-align:left;border:1px solid var(--line);border-left:3px solid var(--c,#8a9099);background:#fff;border-radius:6px;padding:3px 6px;font-size:11.5px;line-height:1.35;color:#333;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.cev:hover{background:#f7faf8;border-color:#cfd8d3}
-.cev .ch{font-weight:800;color:var(--c,#555);margin-right:3px}
-.cev .tm{color:var(--muted);margin-right:3px;font-variant-numeric:tabular-nums}
-.cev.done{opacity:.72}.cev.hold{text-decoration:line-through;opacity:.6}
-.cev.big{white-space:normal;padding:6px 8px;font-size:12px}
-.cev.big .ttl{display:block;font-weight:700;margin:1px 0}
-.cev .stt{display:inline-block;font-size:10.5px;font-weight:800;border-radius:5px;padding:0 5px;border:1px solid var(--s,#aaa);color:var(--s,#666)}
-.cev .own{font-size:11px;color:var(--muted);margin-left:4px}
 .clist{width:100%;border-collapse:collapse;font-size:13px}
 .clist th{text-align:left;font-size:12px;color:var(--muted);font-weight:700;padding:8px 10px;border-bottom:1px solid var(--line);background:#f7f8fa}
 .clist td{padding:9px 10px;border-bottom:1px solid #f0f1f3;vertical-align:top}
@@ -492,7 +458,7 @@ button.rv-row:hover{background:#f7f8fa}.rv-row.on{background:var(--mint)}
 
 <header class="top"><div class="wrap">
   <div class="lft"><button type="button" class="menu-btn" id="menuBtn" aria-label="전체 메뉴 열기" aria-controls="sideNav" aria-expanded="false"><i></i><i></i><i></i></button><div class="brand"><div class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="6" cy="9.5" rx="2.2" ry="2.8"/><ellipse cx="10" cy="5.6" rx="2.2" ry="2.9"/><ellipse cx="14.6" cy="5.6" rx="2.2" ry="2.9"/><ellipse cx="18.4" cy="9.6" rx="2.2" ry="2.8"/><path d="M12.3 11c-3 0-6.3 3.6-6.3 6.4 0 2 1.6 2.9 3.3 2.9 1.2 0 2-.6 3-.6s1.8.6 3 .6c1.7 0 3.3-.9 3.3-2.9 0-2.8-3.3-6.4-6.3-6.4z"/></svg></div><div><b>dfang</b><small>통합 운영 데스크</small></div></div></div>
-  <form class="msearch" id="mSearch" role="search" autocomplete="off"><input id="mSearchIn" type="search" placeholder="메뉴 검색 (예: 가이드, 비용, 캘린더)" aria-label="메뉴 검색"><button type="submit" aria-label="검색"><svg class="ico"><use href="#i-search"/></svg></button><div class="msr" id="mSearchRes" hidden></div></form>
+  <form class="msearch" id="mSearch" role="search" autocomplete="off"><input id="mSearchIn" type="search" placeholder="메뉴 검색 (예: 가이드, 비용, 리뷰)" aria-label="메뉴 검색"><button type="submit" aria-label="검색"><svg class="ico"><use href="#i-search"/></svg></button><div class="msr" id="mSearchRes" hidden></div></form>
   <div class="topr"><button type="button" class="btn" id="saveBtn" hidden title="지금 내용을 파일 하나에 담아 내려받아요. Flow·카톡으로 보내도 누구나 열 수 있어요.">⤓ 공유용 HTML 저장</button><span class="pill"><i class="dot" id="connDot"></i><span id="connText">불러오는 중</span></span></div>
 </div></header>
 
@@ -510,14 +476,12 @@ button.rv-row:hover{background:#f7f8fa}.rv-row.on{background:var(--mint)}
       <ul><li><a href="#md-promo-board" data-nav="md-promo-board">프로모션 제안</a></li><li><a href="#md-promo-result" data-nav="md-promo-result">프로모션 결과</a></li><li><a href="#md-promo-live" data-nav="md-promo-live">라이브 제안·결과</a></li></ul></div>
     <div class="ngrp"><button type="button" class="ngrp-h"><span class="ngi"><svg class="ico"><use href="#i-flag"/></svg></span>광고<i class="chev"></i></button>
       <ul><li><a href="#ads" data-nav="ads">통합 광고 대시보드</a></li></ul></div>
-    <div class="ngrp"><button type="button" class="ngrp-h"><span class="ngi"><svg class="ico"><use href="#i-cal"/></svg></span>캘린더<i class="chev"></i></button>
-      <ul><li><a href="#calendar" data-nav="calendar">통합 캘린더</a></li></ul></div>
     <div class="ngrp"><button type="button" class="ngrp-h"><span class="ngi"><svg class="ico"><use href="#i-users"/></svg></span>서포터즈<i class="chev"></i></button>
       <ul><li><a href="#progress" data-nav="progress">진행 현황·정보</a></li><li><a href="#messages" data-nav="messages">안내 메세지</a></li><li><a href="#guide" data-nav="guide">가이드라인</a></li><li><a href="#cost" data-nav="cost">마케팅 비용</a></li></ul></div>
     <div class="ngrp"><button type="button" class="ngrp-h"><span class="ngi"><svg class="ico"><use href="#i-inbox"/></svg></span>스마트스토어<i class="chev"></i></button>
       <ul><li><a href="#reviews" data-nav="reviews">리뷰 모아보기</a></li></ul></div>
     <div class="ngrp"><button type="button" class="ngrp-h"><span class="ngi"><svg class="ico"><use href="#i-star"/></svg></span>협업 인플루언서<i class="chev"></i></button>
-      <ul><li><a href="#inf-overview" data-nav="inf-overview">대시보드 개요</a></li><li><a href="#inf-list" data-nav="inf-list">인플루언서 목록</a></li><li><a href="#inf-time" data-nav="inf-time">날짜별 현황</a></li><li><a href="#inf-deals" data-nav="inf-deals">협찬 진행·완료</a></li><li><a href="#inf-pitch" data-nav="inf-pitch">제안·회신 대기</a></li></ul></div>
+      <ul><li><a href="#inf-overview" data-nav="inf-overview">대시보드 개요</a></li><li><a href="#inf-list" data-nav="inf-list">인플루언서 목록</a></li><li><a href="#inf-deals" data-nav="inf-deals">협찬 진행·완료</a></li><li><a href="#inf-pitch" data-nav="inf-pitch">제안·회신 대기</a></li></ul></div>
     <div class="ngrp mdg"><a class="ngrp-h" href="#md-inventory" id="mdInv"><span class="ngi" style="background:#c26940"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9Z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9M7.5 5.2l9 4.6"/></svg></span>재고관리<svg class="mdx" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.2 10.8 11 5M6.5 5H11v4.5"/></svg></a></div>
     <div class="ngrp mdg"><a class="ngrp-h" id="calcLink" href="https://dfangcustomsimulator024.netlify.app/" target="_blank" rel="noopener"><span class="ngi" style="background:#c26940"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg></span>커스텀매트 금액 계산기<svg class="mdx" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.2 10.8 11 5M6.5 5H11v4.5"/></svg></a></div>
   </nav>
@@ -679,45 +643,6 @@ button.rv-row:hover{background:#f7f8fa}.rv-row.on{background:var(--mint)}
 <div class="view inf-view ext-view" id="v-md" hidden><div class="ext-bar"><span><b id="mdTitle">MD 데일리</b></span><div class="ext-acts"><button type="button" class="btn" id="mdRaw">원래 화면 보기</button><a class="btn" href="https://dfang-md-daily.pages.dev/" target="_blank" rel="noopener">새 창으로 열기 ↗</a></div></div><div class="ext-clip"><iframe id="mdFrame" title="MD 데일리"></iframe></div></div>
 <div class="view inf-view ext-view raw" id="v-ads" hidden><div class="ext-bar"><span><b>통합 광고 대시보드</b></span><div class="ext-acts"><button type="button" class="btn" id="adsReload">최신으로 다시 불러오기</button><a class="btn" href="https://dfang-ads.pages.dev/" target="_blank" rel="noopener">새 창으로 열기 ↗</a></div></div><div class="ext-clip" id="adsBox"></div></div>
 <div class="view gate" id="v-gate" hidden><form id="gateForm"><h2>대시보드 열기</h2><p id="gateTxt"></p><label>공유 비밀번호<input type="password" id="gateIn" autocomplete="current-password" maxlength="96" required></label><button id="gateBtn">열기</button><output id="gateMsg" aria-live="polite"></output><a id="gateAlt" target="_blank" rel="noopener">안 열리면 원래 사이트로 열기 ↗</a></form></div>
-<div class="view" id="v-calendar" hidden>
-  <div class="crumb">운영 데스크 › 캘린더 › <b>통합 캘린더</b></div>
-  <section class="hero">
-    <div>
-      <div class="eb">디팡 운영 데스크</div>
-      <h1>콘텐츠 캘린더</h1>
-      <p>디팡 자사 SNS · 콘텐츠 일정 및 진행 현황 관리</p>
-    </div>
-  </section>
-  <div id="calNotice"></div>
-  <section class="card cal" style="margin-top:16px">
-    <div class="card-h">
-      <div><h2>자사 통합 콘텐츠 캘린더</h2><p>디팡 SNS 업로드 일정 · 진행 현황 · 한국 시간(KST)</p></div>
-      <div class="cal-acts"><a class="btn" id="calSheet" href="#" target="_blank" rel="noopener" hidden>원본 시트</a><button type="button" class="btn pri" id="calAdd">+ 콘텐츠 추가</button></div>
-    </div>
-    <div class="cal-bar">
-      <div class="cal-nav">
-        <button type="button" class="btn sq" id="calPrev" aria-label="이전">‹</button>
-        <button type="button" class="btn" id="calToday">오늘</button>
-        <button type="button" class="btn sq" id="calNext" aria-label="다음">›</button>
-        <select class="sel" id="calYear" aria-label="연도"></select>
-        <select class="sel" id="calMonth" aria-label="월"></select>
-        <b class="cal-range" id="calRange"></b>
-      </div>
-      <div class="seg" id="calViews"><button type="button" class="on" data-cv="month">월간</button><button type="button" data-cv="week">주간</button><button type="button" data-cv="list">리스트</button></div>
-    </div>
-    <div class="cal-bar">
-      <div class="cal-filters">
-        <label>채널<select class="sel" id="calCh"></select></label>
-        <label>진행 상태<select class="sel" id="calSt"></select></label>
-        <label class="search"><svg class="ico" style="color:var(--faint)"><use href="#i-search"/></svg><input id="calQ" type="search" placeholder="제목 · 담당자 · 내용"></label>
-      </div>
-      <span class="cal-count" id="calCount">0개 일정</span>
-    </div>
-    <div class="cal-chips" id="calChips"></div>
-    <div class="cal-body" id="calBody"><div class="skeleton">불러오는 중…</div></div>
-  </section>
-  <p class="foot">dfang · 통합 캘린더 · 날짜 칸의 + 를 누르면 그날 일정을 추가할 수 있어요</p>
-</div>
 </main>
 <div class="modal-bg" id="costBg" hidden><form class="modal calm" id="costForm" novalidate>
   <h3 id="costFormT">추가 비용</h3>
@@ -729,22 +654,6 @@ button.rv-row:hover{background:#f7f8fa}.rv-row.on{background:var(--mint)}
   <div class="calm-meta" id="kfMeta"></div>
   <div class="err" id="kfErr"></div>
   <div class="btnrow"><button type="button" class="btn del" id="kfDel" hidden>삭제</button><span style="flex:1"></span><button type="button" class="btn" id="kfCancel">취소</button><button class="btn pri" id="kfSave">저장</button></div>
-</form></div>
-<div class="modal-bg" id="calBg" hidden><form class="modal calm" id="calForm" novalidate>
-  <h3 id="calFormT">콘텐츠 추가</h3>
-  <div class="calm-grid">
-    <label class="fld">날짜<input id="cfDate" type="date" required></label>
-    <label class="fld">시간 <span class="opt">(선택)</span><input id="cfTime" type="time"></label>
-    <label class="fld">채널<select id="cfCh"></select></label>
-    <label class="fld">진행 상태<select id="cfSt"></select></label>
-  </div>
-  <label class="fld">제목<input id="cfTitle" required maxlength="120" placeholder="예: 커스텀매트 신상 소개 릴스"></label>
-  <label class="fld">담당자<input id="cfOwner" maxlength="30" placeholder="예: 토리"></label>
-  <label class="fld">내용 · 메모<textarea id="cfBody" rows="3" maxlength="2000" placeholder="촬영 포인트, 카피, 참고 링크 등"></textarea></label>
-  <label class="fld">업로드 링크 <span class="opt">(올린 뒤)</span><input id="cfLink" type="url" placeholder="https://"></label>
-  <div class="calm-meta" id="cfMeta"></div>
-  <div class="err" id="cfErr"></div>
-  <div class="btnrow"><button type="button" class="btn del" id="cfDel" hidden>삭제</button><span style="flex:1"></span><button type="button" class="btn" id="cfCancel">취소</button><button class="btn pri" id="cfSave">저장</button></div>
 </form></div>
 
 <div class="pop" id="pop" hidden></div>
@@ -1304,234 +1213,15 @@ function guessChannel(ch, url) {
   if (/스토리|stories/i.test(s)) return '스토리'; if (/클립|clip/i.test(s)) return '클립'; return '인스타';
 }
 
-/* ---------- SNS 통합 캘린더 ---------- */
-var CAL = {
-  CH: [['인스타그램', '#e1306c', '인스타'], ['블로그', '#03a94f', '블로그'], ['유튜브', '#e62117', '유튜브'], ['틱톡', '#111111', '틱톡'], ['스레드', '#5b5b5b', '스레드'], ['네이버 클립', '#0fa3a3', '클립'], ['기타', '#8a9099', '기타']],
-  ST: [['기획 중', '#8a9099'], ['제작 중', '#c98a00'], ['검토 중', '#c2410c'], ['제작 완료', '#2563eb'], ['업로드 예약', '#7c5cd6'], ['업로드 완료', '#008044'], ['보류', '#d93a2b']],
-  items: [], mode: null, sheetUrl: '', view: 'month', cur: null, ch: '', st: '', q: '', editing: null, inited: false, LS: 'dpangCalendar'
-};
-CAL.chOf = function (n) { return CAL.CH.filter(function (c) { return c[0] === n; })[0] || CAL.CH[CAL.CH.length - 1]; };
-CAL.stOf = function (n) { return CAL.ST.filter(function (c) { return c[0] === n; })[0] || CAL.ST[0]; };
+/* ---------- 날짜 ---------- */
 function kstToday() { var d = new Date(Date.now() + 9 * 36e5); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); }
 function ymdOf(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
-function parseYmd(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null; }
 function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
-function mondayOf(d) { return addDays(d, -((d.getDay() + 6) % 7)); }
-
-function calApi(action, arg) {
-  return new Promise(function (res, rej) {
-    var fnName = { list: 'calList', save: 'calSave', del: 'calDelete' }[action];
-    if (window.__SNAPSHOT__) return action === 'list' ? res({ items: window.__SNAPSHOT__.cal || [] }) : rej(new Error('공유용 저장본에서는 고칠 수 없어요. 대시보드 링크에서 해 주세요.'));
-    if (window.google && google.script && google.script.run) {
-      google.script.run.withSuccessHandler(res).withFailureHandler(function (e) { rej(new Error(e && e.message || e)); })[fnName](arg || {});
-      return;
-    }
-    if (!API_URL || window.__PREVIEW__) return rej(new Error('NO_SERVER'));
-    fetch(API_URL, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action: fnName }, arg || {})) })
-      .then(function (r) { return r.json(); })
-      .then(function (d) {
-        if (!d.ok) { var e = new Error(d.error === '알 수 없는 요청' ? 'NO_SERVER' : (d.error || '요청 실패')); throw e; }
-        res(d.data);
-      }).catch(function (e) { rej(/Unexpected|JSON|Failed to fetch|NetworkError/.test(e.message) ? new Error('NO_SERVER') : e); });
-  });
-}
-function calLocalGet() { try { return JSON.parse(localStorage.getItem(CAL.LS) || '[]'); } catch (e) { return []; } }
-function calLocalSet(list) { try { localStorage.setItem(CAL.LS, JSON.stringify(list)); } catch (e) {} }
-
-window.calInit = function () {
-  if (CAL.inited) return; CAL.inited = true;
-  CAL.cur = kstToday();
-  var y0 = CAL.cur.getFullYear();
-  $('calYear').innerHTML = [y0 - 1, y0, y0 + 1].map(function (y) { return '<option value="' + y + '">' + y + '년</option>'; }).join('');
-  $('calMonth').innerHTML = Array.from({ length: 12 }, function (_, i) { return '<option value="' + i + '">' + (i + 1) + '월</option>'; }).join('');
-  $('calCh').innerHTML = '<option value="">전체 채널</option>' + CAL.CH.map(function (c) { return '<option>' + c[0] + '</option>'; }).join('');
-  $('calSt').innerHTML = '<option value="">전체 상태</option>' + CAL.ST.map(function (s) { return '<option>' + s[0] + '</option>'; }).join('');
-  $('cfCh').innerHTML = CAL.CH.map(function (c) { return '<option>' + c[0] + '</option>'; }).join('');
-  $('cfSt').innerHTML = CAL.ST.map(function (s) { return '<option>' + s[0] + '</option>'; }).join('');
-  calLoad();
-};
-function calLoad() {
-  calApi('list').then(function (d) {
-    CAL.mode = 'server'; CAL.items = d.items || []; CAL.sheetUrl = d.url || '';
-    calRender();
-  }, function (e) {
-    if (e.message !== 'NO_SERVER') { $('calNotice').innerHTML = '<div class="notice err">캘린더를 불러오지 못했어요: ' + esc(e.message) + '</div>'; }
-    CAL.mode = 'local'; CAL.items = calLocalGet();
-    calRender();
-  });
-}
-function calNoticeHtml() {
-  if (CAL.mode === 'local') return '<div class="notice"><b>아직 팀 공유 저장이 연결되지 않았어요.</b> 지금 추가한 일정은 <b>이 브라우저에만</b> 저장돼요. Apps Script 코드를 업데이트하면 구글시트에 저장되고 팀원 모두 같은 캘린더를 보게 돼요.</div>';
-  var local = calLocalGet();
-  if (CAL.mode === 'server' && local.length) return '<div class="notice">이 브라우저에만 저장된 일정이 <b>' + local.length + '개</b> 있어요. <button type="button" class="minibtn" id="calMigrate">시트로 올리기</button></div>';
-  return '';
-}
-function calRange() {
-  var c = CAL.cur, from, to;
-  if (CAL.view === 'week') { from = mondayOf(c); to = addDays(from, 6); }
-  else if (CAL.view === 'list') { from = new Date(c.getFullYear(), c.getMonth(), 1); to = new Date(c.getFullYear(), c.getMonth() + 1, 0); }
-  else { var first = new Date(c.getFullYear(), c.getMonth(), 1); from = mondayOf(first); var last = new Date(c.getFullYear(), c.getMonth() + 1, 0); to = addDays(mondayOf(last), 6); }
-  return { from: from, to: to };
-}
-function calMatch(it, ignoreSt) {
-  if (CAL.ch && it.channel !== CAL.ch) return false;
-  if (!ignoreSt && CAL.st && it.status !== CAL.st) return false;
-  if (CAL.q) { var q = CAL.q.toLowerCase(); if ((it.title + ' ' + (it.owner || '') + ' ' + (it.body || '')).toLowerCase().indexOf(q) < 0) return false; }
-  return true;
-}
-function calSorted(list) { return list.slice().sort(function (a, b) { return (a.date + (a.time || '99')).localeCompare(b.date + (b.time || '99')); }); }
-function evHtml(it, big) {
-  var ch = CAL.chOf(it.channel), st = CAL.stOf(it.status);
-  var cls = 'cev' + (big ? ' big' : '') + (it.status === '업로드 완료' ? ' done' : '') + (it.status === '보류' ? ' hold' : '');
-  var tip = it.channel + ' · ' + it.title + ' · ' + it.status + (it.owner ? ' · ' + it.owner : '');
-  if (big) return '<button type="button" class="' + cls + '" style="--c:' + ch[1] + ';--s:' + st[1] + '" data-ev="' + esc(it.id) + '" title="' + esc(tip) + '">' +
-    (it.time ? '<span class="tm">' + esc(it.time) + '</span>' : '') + '<span class="ch">' + esc(ch[2]) + '</span><span class="ttl">' + esc(it.title) + '</span><span class="stt">' + esc(it.status) + '</span>' + (it.owner ? '<span class="own">' + esc(it.owner) + '</span>' : '') + '</button>';
-  return '<button type="button" class="' + cls + '" style="--c:' + ch[1] + '" data-ev="' + esc(it.id) + '" title="' + esc(tip) + '">' +
-    (it.time ? '<span class="tm">' + esc(it.time) + '</span>' : '') + '<span class="ch">' + esc(ch[2]) + '</span>' + esc(it.title) + '</button>';
-}
-function calRender() {
-  $('calNotice').innerHTML = calNoticeHtml();
-  var sh = $('calSheet'); if (CAL.sheetUrl) { sh.href = CAL.sheetUrl; sh.hidden = false; } else sh.hidden = true;
-  var c = CAL.cur, r = calRange(), fromS = ymdOf(r.from), toS = ymdOf(r.to);
-  $('calYear').value = c.getFullYear(); $('calMonth').value = c.getMonth();
-  if (!$('calYear').value) { $('calYear').insertAdjacentHTML('beforeend', '<option value="' + c.getFullYear() + '">' + c.getFullYear() + '년</option>'); $('calYear').value = c.getFullYear(); }
-  document.querySelectorAll('#calViews button').forEach(function (b) { b.classList.toggle('on', b.dataset.cv === CAL.view); });
-  $('calRange').textContent = CAL.view === 'week' ? (r.from.getMonth() + 1) + '.' + r.from.getDate() + ' ~ ' + (r.to.getMonth() + 1) + '.' + r.to.getDate() : '';
-  // 이번 화면 기간(월간은 해당 월) 안의 일정
-  var monthFrom = CAL.view === 'week' ? fromS : ymdOf(new Date(c.getFullYear(), c.getMonth(), 1));
-  var monthTo = CAL.view === 'week' ? toS : ymdOf(new Date(c.getFullYear(), c.getMonth() + 1, 0));
-  var inRange = CAL.items.filter(function (it) { return it.date >= monthFrom && it.date <= monthTo && calMatch(it, true); });
-  var counts = {}; inRange.forEach(function (it) { counts[it.status] = (counts[it.status] || 0) + 1; });
-  $('calChips').innerHTML = '<button type="button" class="cchip' + (CAL.st ? '' : ' on') + '" data-st="">전체<b>' + inRange.length + '</b></button>' +
-    CAL.ST.map(function (s) { return '<button type="button" class="cchip' + (CAL.st === s[0] ? ' on' : '') + '" style="--c:' + s[1] + '" data-st="' + s[0] + '">' + s[0] + '<b>' + (counts[s[0]] || 0) + '</b></button>'; }).join('');
-  var shown = calSorted(CAL.items.filter(function (it) { return it.date >= fromS && it.date <= toS && calMatch(it); }));
-  $('calCount').textContent = inRange.filter(function (it) { return !CAL.st || it.status === CAL.st; }).length + '개 일정';
-  var today = ymdOf(kstToday()), html;
-  if (CAL.view === 'list') {
-    html = shown.length ? '<table class="clist"><thead><tr><th>날짜</th><th>채널</th><th>제목</th><th>진행 상태</th><th>담당자</th><th>링크</th></tr></thead><tbody>' +
-      shown.map(function (it) {
-        var ch = CAL.chOf(it.channel), st = CAL.stOf(it.status), d = parseYmd(it.date), u = safeUrl(it.link);
-        return '<tr class="row" data-ev="' + esc(it.id) + '"><td class="dt">' + (d.getMonth() + 1) + '.' + d.getDate() + ' (' + '일월화수목금토'[d.getDay()] + ')' + (it.time ? ' ' + esc(it.time) : '') + '</td>' +
-          '<td class="chn" style="--c:' + ch[1] + '">' + esc(it.channel) + '</td><td>' + esc(it.title) + '</td>' +
-          '<td><span class="stt" style="--s:' + st[1] + '">' + esc(it.status) + '</span></td><td>' + esc(it.owner || '') + '</td>' +
-          '<td>' + (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">열기</a>' : '') + '</td></tr>';
-      }).join('') + '</tbody></table>' : '<div class="nomatch">이 달에 조건에 맞는 일정이 없어요.</div>';
-  } else {
-    var byDay = {}; shown.forEach(function (it) { (byDay[it.date] = byDay[it.date] || []).push(it); });
-    var dows = ['월', '화', '수', '목', '금', '토', '일'];
-    html = '<div class="cgrid' + (CAL.view === 'week' ? ' weekg' : '') + '">' + dows.map(function (w, i) { return '<div class="dow' + (i === 5 ? ' sat' : i === 6 ? ' sun' : '') + '">' + w + '</div>'; }).join('');
-    for (var d = r.from; d <= r.to; d = addDays(d, 1)) {
-      var k = ymdOf(d), out = CAL.view === 'month' && d.getMonth() !== c.getMonth();
-      html += '<div class="cday' + (out ? ' out' : '') + (k === today ? ' today' : '') + (CAL.view === 'week' ? ' wk' : '') + '"><div class="dh"><span class="dn">' + (CAL.view === 'week' ? (d.getMonth() + 1) + '/' : '') + d.getDate() + '</span><button type="button" class="plus" data-add="' + k + '" aria-label="' + k + ' 일정 추가">+</button></div>' +
-        (byDay[k] || []).map(function (it) { return evHtml(it, CAL.view === 'week'); }).join('') + '</div>';
-    }
-    html += '</div>';
-  }
-  $('calBody').innerHTML = html;
-}
-function calMove(n) {
-  var c = CAL.cur;
-  CAL.cur = CAL.view === 'week' ? addDays(c, 7 * n) : new Date(c.getFullYear(), c.getMonth() + n, 1);
-  calRender();
-}
-$('calPrev').addEventListener('click', function () { calMove(-1); });
-$('calNext').addEventListener('click', function () { calMove(1); });
-$('calToday').addEventListener('click', function () { CAL.cur = kstToday(); calRender(); });
-$('calYear').addEventListener('change', function () { CAL.cur = new Date(+this.value, CAL.cur.getMonth(), 1); calRender(); });
-$('calMonth').addEventListener('change', function () { CAL.cur = new Date(CAL.cur.getFullYear(), +this.value, 1); calRender(); });
-$('calViews').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; CAL.view = b.dataset.cv; if (CAL.view === 'week' && ymdOf(CAL.cur).slice(0, 7) === ymdOf(kstToday()).slice(0, 7)) CAL.cur = kstToday(); calRender(); });
-$('calCh').addEventListener('change', function () { CAL.ch = this.value; calRender(); });
-$('calSt').addEventListener('change', function () { CAL.st = this.value; calRender(); });
-$('calQ').addEventListener('input', function () { CAL.q = this.value.trim(); calRender(); });
-$('calChips').addEventListener('click', function (e) { var b = e.target.closest('[data-st]'); if (!b) return; CAL.st = b.dataset.st; $('calSt').value = CAL.st; calRender(); });
-$('calBody').addEventListener('click', function (e) {
-  if (e.target.closest('a')) return;
-  var a = e.target.closest('[data-add]'); if (a) { calOpen(null, a.dataset.add); return; }
-  var ev = e.target.closest('[data-ev]'); if (ev) calOpen(CAL.items.filter(function (x) { return x.id === ev.dataset.ev; })[0]);
-});
-$('calAdd').addEventListener('click', function () { calOpen(null, ymdOf(kstToday())); });
-$('calNotice').addEventListener('click', function (e) { if (e.target.id === 'calMigrate') calMigrate(e.target); });
-
-function calOpen(it, date) {
-  CAL.editing = it || null;
-  $('calFormT').textContent = it ? '콘텐츠 수정' : '콘텐츠 추가';
-  $('cfDate').value = it ? it.date : date; $('cfTime').value = it ? it.time || '' : '';
-  $('cfCh').value = it ? CAL.chOf(it.channel)[0] : CAL.ch || '인스타그램'; $('cfSt').value = it ? CAL.stOf(it.status)[0] : '기획 중';
-  $('cfTitle').value = it ? it.title : ''; $('cfOwner').value = it ? it.owner || '' : (state.editor || localStorage.getItem('spEditor') || '');
-  $('cfBody').value = it ? it.body || '' : ''; $('cfLink').value = it ? it.link || '' : '';
-  $('cfMeta').textContent = it && it.updatedBy ? '마지막 수정: ' + it.updatedBy + (it.updatedAt ? ' · ' + it.updatedAt : '') : '';
-  $('cfDel').hidden = !it; $('cfErr').textContent = '';
-  $('calBg').hidden = false; $('cfTitle').focus();
-}
-function calClose() { $('calBg').hidden = true; CAL.editing = null; }
-$('cfCancel').addEventListener('click', calClose);
-$('calBg').addEventListener('click', function (e) { if (e.target === this) calClose(); });
-document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('calBg').hidden) calClose(); });
-function calNeedLogin(retry) {
-  if (CAL.mode !== 'server' || state.code || (window.google && google.script && google.script.run)) return false;
-  window.__afterLogin = retry;
-  $('loginErr').textContent = ''; $('loginName').value = state.editor || localStorage.getItem('spEditor') || '';
-  $('loginCode').value = ''; $('loginBg').hidden = false; ($('loginName').value ? $('loginCode') : $('loginName')).focus();
-  return true;
-}
-function calBusy(on) { $('cfSave').disabled = on; $('cfDel').disabled = on; }
-function calAuthErr(er) { if (/편집 코드/.test(er.message)) { state.code = ''; try { sessionStorage.removeItem('spEdit'); } catch (x) {} } }
-$('calForm').addEventListener('submit', function (e) {
-  e.preventDefault();
-  var it = {
-    id: CAL.editing ? CAL.editing.id : 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-    date: $('cfDate').value, time: $('cfTime').value, channel: $('cfCh').value, status: $('cfSt').value,
-    title: $('cfTitle').value.trim(), owner: $('cfOwner').value.trim(), body: $('cfBody').value.trim(), link: $('cfLink').value.trim()
-  };
-  if (!it.date) { $('cfErr').textContent = '날짜를 골라 주세요.'; return; }
-  if (!it.title) { $('cfErr').textContent = '제목을 적어 주세요.'; return; }
-  if (it.link && !safeUrl(it.link)) { $('cfErr').textContent = '링크는 https:// 로 시작해야 해요.'; return; }
-  if (CAL.mode === 'local') {
-    var list = calLocalGet().filter(function (x) { return x.id !== it.id; }); list.push(it); calLocalSet(list); CAL.items = list;
-    calClose(); calRender(); toast('저장했어요 (이 브라우저)'); return;
-  }
-  var go = function () {
-    if (!it.owner) it.owner = state.editor || '';
-    calBusy(true); $('cfErr').textContent = '';
-    calApi('save', { code: state.code, editor: state.editor || it.owner, item: it }).then(function (saved) {
-      calBusy(false);
-      CAL.items = CAL.items.filter(function (x) { return x.id !== saved.id; }).concat([saved]);
-      calClose(); calRender(); toast('저장했어요');
-    }, function (er) { calBusy(false); calAuthErr(er); $('cfErr').textContent = er.message === 'NO_SERVER' ? '서버에 연결하지 못했어요.' : er.message; });
-  };
-  if (!calNeedLogin(go)) go();
-});
-$('cfDel').addEventListener('click', function () {
-  var it = CAL.editing; if (!it) return;
-  if (CAL.mode === 'local') {
-    var list = calLocalGet().filter(function (x) { return x.id !== it.id; }); calLocalSet(list); CAL.items = list;
-    calClose(); calRender(); toast('삭제했어요'); return;
-  }
-  var go = function () {
-    calBusy(true);
-    calApi('del', { code: state.code, editor: state.editor, id: it.id }).then(function () {
-      calBusy(false); CAL.items = CAL.items.filter(function (x) { return x.id !== it.id; });
-      calClose(); calRender(); toast('삭제했어요');
-    }, function (er) { calBusy(false); calAuthErr(er); $('cfErr').textContent = er.message; });
-  };
-  if (!calNeedLogin(go)) go();
-});
-function calMigrate(btn) {
-  var go = function () {
-    var local = calLocalGet(); btn.disabled = true;
-    var next = function (i) {
-      if (i >= local.length) { calLocalSet([]); toast(local.length + '개 일정을 시트로 올렸어요'); calLoad(); return; }
-      calApi('save', { code: state.code, editor: state.editor, item: local[i] }).then(function () { next(i + 1); }, function (er) { btn.disabled = false; calAuthErr(er); toast(er.message); calLocalSet(local.slice(i)); calLoad(); });
-    };
-    next(0);
-  };
-  if (!calNeedLogin(go)) go();
-}
 
 /* ---------- 운영 데스크 공통 저장 (Apps Script) ---------- */
 function deskApi(fn, arg) {
   return new Promise(function (res, rej) {
-    if (window.__SNAPSHOT__) { var S = window.__SNAPSHOT__; if (fn === 'docList') return res({ items: S.docs || [] }); if (fn === 'calList') return res({ items: S.cal || [] }); if (fn === 'reviewList') return res({ items: S.reviews || [] }); return rej(new Error('공유용 저장본에서는 볼 수 없거나 고칠 수 없어요. 대시보드 링크에서 해 주세요.')); }
+    if (window.__SNAPSHOT__) { var S = window.__SNAPSHOT__; if (fn === 'docList') return res({ items: S.docs || [] }); if (fn === 'reviewList') return res({ items: S.reviews || [] }); return rej(new Error('공유용 저장본에서는 볼 수 없거나 고칠 수 없어요. 대시보드 링크에서 해 주세요.')); }
     if (window.google && google.script && google.script.run) {
       google.script.run.withSuccessHandler(res).withFailureHandler(function (e) { rej(new Error(e && e.message || e)); })[fn](arg || {});
       return;
@@ -1543,6 +1233,7 @@ function deskApi(fn, arg) {
       .catch(function (e) { rej(/Unexpected|JSON|Failed to fetch|NetworkError/.test(e.message) ? new Error('NO_SERVER') : e); });
   });
 }
+function authErr(er) { if (/편집 코드/.test(er.message)) { state.code = ''; try { sessionStorage.removeItem('spEdit'); } catch (x) {} } }
 function askLogin(after) {
   window.__afterLogin = after;
   $('loginErr').textContent = ''; $('loginName').value = state.editor || localStorage.getItem('spEditor') || '';
@@ -2174,7 +1865,7 @@ $('rvFile').addEventListener('change', function () {
   var b = $('rvUp'); b.disabled = true; b.textContent = '읽는 중…';
   var end = function () { b.disabled = false; b.textContent = '+ 리뷰 엑셀 올리기'; };
   var fail = function (e) {
-    end(); calAuthErr(e);
+    end(); authErr(e);
     $('rvNotice').innerHTML = '<div class="notice err">' + esc(e.message === 'NO_SERVER' ? '저장 서버에 연결하지 못했어요. 잠시 뒤 다시 올려 주세요.' : e.message) + '</div>';
   };
   rvRead(f).then(function (items) {
@@ -2191,10 +1882,9 @@ $('rvFile').addEventListener('change', function () {
 function saveSnapshot() {
   if (!state.data) return;
   var btn = $('saveBtn'); btn.disabled = true; btn.textContent = '저장 중…';
-  var calP = deskApi('calList').then(function (d) { return d.items || []; }, function () { return CAL.items || []; });
   var docP = deskApi('docList').then(function (d) { return d.items || []; }, function () { return DOC.all || []; });
   var revP = deskApi('reviewList').then(function (d) { return d.items || []; }, function () { return REV.items || []; });
-  Promise.all([calP, docP, revP]).then(function (r) {
+  Promise.all([docP, revP]).then(function (r) {
     if (state.edit) setEdit(false);
     hidePop(); hideEd();
     var data = JSON.parse(JSON.stringify(state.data)); data.editable = false;
@@ -2209,7 +1899,7 @@ function saveSnapshot() {
     var ct = root.querySelector('#connText'); if (ct) ct.textContent = '저장본 · ' + fmtTime(now.toISOString()) + ' 기준';
     var safe = function (o) { return JSON.stringify(o).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029'); };
     var inj = document.createElement('script');
-    inj.textContent = '\nwindow.__SNAPSHOT__ = ' + safe({ savedAt: now.toISOString(), cohort: state.cohort, cal: r[0], docs: r[1], reviews: r[2] }) + ';\nwindow.__PREVIEW__ = ' + safe(data) + ';\n';
+    inj.textContent = '\nwindow.__SNAPSHOT__ = ' + safe({ savedAt: now.toISOString(), cohort: state.cohort, docs: r[0], reviews: r[1] }) + ';\nwindow.__PREVIEW__ = ' + safe(data) + ';\n';
     var main = body.querySelector('script:not([src])');
     body.insertBefore(inj, main);
     var html = '<!doctype html>\n' + root.outerHTML.split("var INF_URL = 'influencer/" + "index.html';").join("var INF_URL = 'https://dfangaiai-blip.github.io/dpang-dashboard/influencer/index.html';");
@@ -2226,11 +1916,11 @@ $('saveBtn').addEventListener('click', saveSnapshot);
 /* ---------- 왼쪽 메뉴 ---------- */
 var CUR_VIEW = (function () { try { return (location.hash || '').slice(1); } catch (e) { return ''; } })();
 var INF_URL = 'influencer/index.html';
-var INF_VIEWS = { 'inf-overview': '인플루언서 개요', 'inf-list': '인플루언서 목록', 'inf-time': '인플루언서 날짜별 현황', 'inf-deals': '협찬 진행·완료', 'inf-pitch': '제안·회신 대기' };
+var INF_VIEWS = { 'inf-overview': '인플루언서 개요', 'inf-list': '인플루언서 목록', 'inf-deals': '협찬 진행·완료', 'inf-pitch': '제안·회신 대기' };
 /* MD 파트가 만든 대시보드. 비밀번호와 데이터는 그 사이트에만 있고 여기에는 주소와 메뉴 이름만 둬요. */
 var MD_URL = 'https://dfang-md-daily.pages.dev/';
 var MD_VIEWS = {}; document.querySelectorAll('.side-nav a[data-nav^="md-"]').forEach(function (a) { MD_VIEWS[a.dataset.nav] = a.textContent.trim(); });
-var VIEWS = { progress: '서포터즈 진행현황', messages: '서포터즈 안내 메세지', guide: '서포터즈 가이드라인', cost: '서포터즈 마케팅 비용', calendar: '통합 캘린더', reviews: '스마트스토어 리뷰' };
+var VIEWS = { progress: '서포터즈 진행현황', messages: '서포터즈 안내 메세지', guide: '서포터즈 가이드라인', cost: '서포터즈 마케팅 비용', reviews: '스마트스토어 리뷰' };
 /* ---------- 비밀번호 한 번으로 광고 · MD 열기 ----------
    비밀번호 확인은 각 파트가 해요(광고는 서버, MD는 MD 사이트). 여기에는 비밀번호도 실적도 적어 두지 않고, 넣은 비밀번호는 화면이 열려 있는 동안만 기억해요. */
 var ADS_URL = 'https://dfang-ads.pages.dev/', MD_ORIGIN = 'https://dfang-md-daily.pages.dev';
@@ -2299,9 +1989,8 @@ function showView() {
   document.querySelectorAll('.side-nav a[data-nav]').forEach(function (a) { a.classList.toggle('cur', a.dataset.nav === v); if (a.dataset.nav === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   document.title = (ads ? '통합 광고 대시보드' : VIEWS[v] || INF_VIEWS[v] || MD_VIEWS[v]) + ' | dfang';
   document.body.classList.remove('side-open'); $('menuBtn').setAttribute('aria-expanded', 'false');
-  if (v === 'calendar' && window.calInit) window.calInit();
   if (v === 'reviews' && window.revInit) window.revInit();
-  if (VIEWS[v] && v !== 'calendar' && v !== 'progress' && v !== 'reviews' && state.data) deskRefresh();
+  if (VIEWS[v] && v !== 'progress' && v !== 'reviews' && state.data) deskRefresh();
   if (toMembers) setTimeout(function () { $('membersSec').scrollIntoView(); }, 0); else window.scrollTo(0, 0);
 }
 function known(v) { return !!(VIEWS[v] || INF_VIEWS[v] || MD_VIEWS[v]) || v === 'ads'; }
@@ -2352,7 +2041,7 @@ load();
 (function () {
   var form = document.getElementById('mSearch'), inp = document.getElementById('mSearchIn'), box = document.getElementById('mSearchRes');
   if (!form) return;
-  var KW = { ads: '광고비 예산 소재 네이버 메타 meta roas', calendar: '일정 콘텐츠 업로드', progress: '미션 제출 서포터즈정보 멤버 연락처 반려견 인스타 블로그 제품', messages: '안내 공지 문자', guide: '가이드 가이드라인 커스텀매트 러그매트', cost: '비용 예산 금액', 'inf-overview': '인플루언서 개요', 'inf-list': '인플루언서 목록', 'inf-time': '날짜', 'inf-deals': '협찬', 'inf-pitch': '제안 회신' };
+  var KW = { ads: '광고비 예산 소재 네이버 메타 meta roas', progress: '미션 제출 서포터즈정보 멤버 연락처 반려견 인스타 블로그 제품', messages: '안내 공지 문자', guide: '가이드 가이드라인 커스텀매트 러그매트', cost: '비용 예산 금액', 'inf-overview': '인플루언서 개요', 'inf-list': '인플루언서 목록', 'inf-deals': '협찬', 'inf-pitch': '제안 회신' };
   var items = [].slice.call(document.querySelectorAll('.side-nav a[data-nav],#mdInv,#calcLink')).map(function (a) {
     var g = a.closest('.ngrp').querySelector('.ngrp-h').textContent.trim();
     return { a: a, name: a.textContent.trim(), grp: g, key: (a.textContent + ' ' + g + ' ' + (/^md-/.test(a.getAttribute('data-nav')) ? 'md 데일리 엠디 ' : a.dataset.nav ? '' : a.id === 'calcLink' ? '견적 가격' : '재고 엠디') + (KW[a.getAttribute('data-nav')] || '')).toLowerCase().replace(/\s/g, '') };
