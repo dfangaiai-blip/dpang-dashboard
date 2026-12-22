@@ -490,7 +490,7 @@ button.rv-row:hover{background:#f7f8fa}.rv-row.on{background:var(--mint)}
     <div class="ngrp"><button type="button" class="ngrp-h"><span class="ngi"><svg class="ico"><use href="#i-cal"/></svg></span>캘린더<i class="chev"></i></button>
       <ul><li><a href="#calendar" data-nav="calendar">통합 캘린더</a></li></ul></div>
     <div class="ngrp"><button type="button" class="ngrp-h"><span class="ngi"><svg class="ico"><use href="#i-users"/></svg></span>서포터즈<i class="chev"></i></button>
-      <ul><li><a href="#progress" data-nav="progress">진행 현황</a></li><li><a href="#members" data-nav="members">서포터즈 정보</a></li><li><a href="#messages" data-nav="messages">안내 메세지</a></li><li><a href="#guide" data-nav="guide">가이드라인</a></li><li><a href="#cost" data-nav="cost">마케팅 비용</a></li></ul></div>
+      <ul><li><a href="#progress" data-nav="progress">진행 현황·정보</a></li><li><a href="#messages" data-nav="messages">안내 메세지</a></li><li><a href="#guide" data-nav="guide">가이드라인</a></li><li><a href="#cost" data-nav="cost">마케팅 비용</a></li></ul></div>
     <div class="ngrp"><button type="button" class="ngrp-h"><span class="ngi"><svg class="ico"><use href="#i-inbox"/></svg></span>스마트스토어<i class="chev"></i></button>
       <ul><li><a href="#reviews" data-nav="reviews">리뷰 모아보기</a></li></ul></div>
     <div class="ngrp"><button type="button" class="ngrp-h"><span class="ngi"><svg class="ico"><use href="#i-star"/></svg></span>협업 인플루언서<i class="chev"></i></button>
@@ -572,18 +572,13 @@ button.rv-row:hover{background:#f7f8fa}.rv-row.on{background:var(--mint)}
     <div class="tablewrap" id="memberWrap"><div class="skeleton">구글시트에서 불러오는 중…</div></div>
   </section>
 
-  <p class="foot">디팡 · 서포터즈 진행현황 · 구글시트를 고치면 새로고침할 때 반영됩니다 · 연락처·주소 같은 개인정보는 표시하지 않습니다</p>
-</div>
-<div class="view" id="v-members" hidden>
-  <div class="crumb">운영 데스크 › 서포터즈 › <b>서포터즈 정보</b></div>
-  <section class="hero"><div><div class="eb">dfang 운영 데스크</div><h1>서포터즈 정보</h1><p><span class="cohortName"></span> 서포터즈 활동 참여자</p></div></section>
-  <section class="card pickcard"><label>기수<select class="sel cohortPick" aria-label="기수 선택"></select></label></section>
-  <section class="card" style="margin-top:14px">
-    <div class="card-h"><div><h2><span class="cohortName"></span> · 서포터즈 정보</h2><p>기수별 관리 시트에서 읽어옵니다. 추가·수정·삭제는 구글시트에서 하세요. 연락처·주소 같은 개인정보는 표시하지 않아요.</p></div>
+  <section class="card" id="membersSec" style="margin-top:14px;scroll-margin-top:80px">
+    <div class="card-h"><div><h2><span class="no">03</span>서포터즈 정보</h2><p>기수별 관리 시트에서 읽어옵니다. 추가·수정·삭제는 구글시트에서 하세요. 연락처·주소 같은 개인정보는 표시하지 않아요.</p></div>
       <div class="cal-acts"><a class="btn sheetBtn" href="#" target="_blank" rel="noopener" hidden>관리 시트 열기 ↗</a></div></div>
     <div class="toolbar"><label class="search"><svg class="ico" style="color:var(--faint)"><use href="#i-search"/></svg><input id="mbQ" type="search" placeholder="이름·반려견·인스타·제품 검색"></label><span class="cal-count" id="mbCount"></span></div>
     <div class="tablewrap" id="mbBody"><div class="skeleton">구글시트에서 불러오는 중…</div></div>
   </section>
+  <p class="foot">디팡 · 서포터즈 진행현황 · 구글시트를 고치면 새로고침할 때 반영됩니다 · 연락처·주소 같은 개인정보는 표시하지 않습니다</p>
 </div>
 <div class="view" id="v-messages" hidden>
   <div class="crumb">운영 데스크 › 서포터즈 › <b>안내 메세지</b></div>
@@ -1546,7 +1541,7 @@ var curView = function () { var v = CUR_VIEW; return VIEWS[v] ? v : 'progress'; 
 function deskRefresh() {
   syncCohortPicks();
   var v = curView();
-  if (v === 'members') renderMembersInfo();
+  renderMembersInfo();
   if (v === 'messages' || v === 'guide') docRender(v === 'messages' ? 'msg' : 'guide');
   if (v === 'cost') costRender();
 }
@@ -2153,9 +2148,10 @@ var INF_VIEWS = { 'inf-overview': '인플루언서 개요', 'inf-list': '인플�
 /* MD 파트가 만든 대시보드. 비밀번호와 데이터는 그 사이트에만 있고 여기에는 주소와 메뉴 이름만 둬요. */
 var MD_URL = 'https://dfang-md-daily.pages.dev/';
 var MD_VIEWS = {}; document.querySelectorAll('.side-nav a[data-nav^="md-"]').forEach(function (a) { MD_VIEWS[a.dataset.nav] = a.textContent.trim(); });
-var VIEWS = { progress: '서포터즈 진행현황', members: '서포터즈 정보', messages: '서포터즈 안내 메세지', guide: '서포터즈 가이드라인', cost: '서포터즈 마케팅 비용', calendar: '통합 캘린더', reviews: '스마트스토어 리뷰' };
+var VIEWS = { progress: '서포터즈 진행현황', messages: '서포터즈 안내 메세지', guide: '서포터즈 가이드라인', cost: '서포터즈 마케팅 비용', calendar: '통합 캘린더', reviews: '스마트스토어 리뷰' };
 function showView() {
-  var v = CUR_VIEW;
+  var v = CUR_VIEW, toMembers = v === 'members'; /* 서포터즈 정보는 진행현황 화면 아래로 합침 */
+  if (toMembers) v = CUR_VIEW = 'progress';
   if (!VIEWS[v] && !INF_VIEWS[v] && !MD_VIEWS[v]) v = CUR_VIEW = window.__SNAPSHOT__ ? 'progress' : 'md-home-main'; /* 첫 화면은 홈. 공유용 저장본은 비밀번호 없이 보이는 진행현황부터 */
   var inf = !!INF_VIEWS[v], md = !!MD_VIEWS[v];
   Object.keys(VIEWS).forEach(function (k) { var el = $('v-' + k); if (el) el.hidden = k !== v; });
@@ -2173,7 +2169,7 @@ function showView() {
   if (v === 'calendar' && window.calInit) window.calInit();
   if (v === 'reviews' && window.revInit) window.revInit();
   if (VIEWS[v] && v !== 'calendar' && v !== 'progress' && v !== 'reviews' && state.data) deskRefresh();
-  window.scrollTo(0, 0);
+  if (toMembers) setTimeout(function () { $('membersSec').scrollIntoView(); }, 0); else window.scrollTo(0, 0);
 }
 var infShown = '';
 /* 화면 전환: 주소(#)를 바꾸지 않고 바꿔요. 플로우 미리보기처럼 파일을 다른 사이트 안에서 열 때 메뉴를 눌러도 밖으로 나가지 않게. */
@@ -2183,9 +2179,9 @@ document.addEventListener('click', function (e) {
   var a = e.target.closest('a[href^="#"]'); if (!a) return;
   var h = a.getAttribute('href').slice(1);
   e.preventDefault();
-  if (VIEWS[h] || INF_VIEWS[h] || MD_VIEWS[h]) goView(h);
+  if (VIEWS[h] || INF_VIEWS[h] || MD_VIEWS[h] || h === 'members') goView(h);
 });
-window.addEventListener('hashchange', function () { var h = (location.hash || '').slice(1); if ((VIEWS[h] || INF_VIEWS[h] || MD_VIEWS[h]) && h !== CUR_VIEW) { CUR_VIEW = h; showView(); } });
+window.addEventListener('hashchange', function () { var h = (location.hash || '').slice(1); if ((VIEWS[h] || INF_VIEWS[h] || MD_VIEWS[h] || h === 'members') && h !== CUR_VIEW) { CUR_VIEW = h; showView(); } });
 var infQueue = null;
 $('infFrame').addEventListener('load', function () { if (infQueue) { var a = infQueue; infQueue = null; setTimeout(function () { $('infFrame').contentWindow.postMessage({ infAct: a }, '*'); }, 300); } });
 document.querySelectorAll('[data-infact]').forEach(function (a) {
@@ -2222,7 +2218,7 @@ load();
 (function () {
   var form = document.getElementById('mSearch'), inp = document.getElementById('mSearchIn'), box = document.getElementById('mSearchRes');
   if (!form) return;
-  var KW = { calendar: '일정 콘텐츠 업로드', progress: '미션 제출', members: '멤버 연락처 주소', messages: '안내 공지 문자', guide: '가이드 가이드라인 커스텀매트 러그매트', cost: '비용 예산 금액', 'inf-overview': '인플루언서 개요', 'inf-list': '인플루언서 목록', 'inf-time': '날짜', 'inf-deals': '협찬', 'inf-pitch': '제안 회신' };
+  var KW = { calendar: '일정 콘텐츠 업로드', progress: '미션 제출 서포터즈정보 멤버 연락처 반려견 인스타 블로그 제품', messages: '안내 공지 문자', guide: '가이드 가이드라인 커스텀매트 러그매트', cost: '비용 예산 금액', 'inf-overview': '인플루언서 개요', 'inf-list': '인플루언서 목록', 'inf-time': '날짜', 'inf-deals': '협찬', 'inf-pitch': '제안 회신' };
   var items = [].slice.call(document.querySelectorAll('.side-nav a[data-nav],.side-nav a[href*="dfang-ads"],#mdInv,#calcLink')).map(function (a) {
     var g = a.closest('.ngrp').querySelector('.ngrp-h').textContent.trim();
     return { a: a, name: a.textContent.trim(), grp: g, key: (a.textContent + ' ' + g + ' ' + (/^md-/.test(a.getAttribute('data-nav')) ? 'md 데일리 엠디 ' : a.dataset.nav ? '' : a.id === 'calcLink' ? '견적 가격' : a.id ? '재고 엠디' : '광고비 예산 소재 네이버 메타 meta roas') + (KW[a.getAttribute('data-nav')] || '')).toLowerCase().replace(/\s/g, '') };
