@@ -244,6 +244,16 @@ main.wrap{margin-left:var(--side);margin-right:0;max-width:1340px}
 body.inf main.wrap{padding:0;max-width:none}
 .inf-view iframe{display:block;width:100%;height:calc(100vh - var(--head));border:0;background:var(--bg)}
 @media (max-width:980px){.inf-view iframe{height:calc(100vh - 58px)}}
+/* ===== 다른 파트 대시보드 (같은 화면 안에) ===== */
+.ext-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;height:46px;padding:0 18px;background:#fff;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.ext-bar b{color:var(--ink);font-size:13.5px;margin-right:8px}.ext-bar .btn{display:inline-flex;align-items:center;height:30px;font-size:12.5px;white-space:nowrap}
+.ext-clip{overflow:hidden}
+.ext-view iframe{height:calc(100vh - var(--head) - 46px)}
+/* MD 대시보드 자체의 왼쪽 메뉴(252px)와 위쪽 줄(68px)은 여기 메뉴와 겹쳐서 가려요. "원래 화면 보기"를 누르면 다시 보여요. */
+@media (min-width:981px){.ext-view:not(.raw) iframe{width:calc(100% + 252px);max-width:none;height:calc(100vh - var(--head) - 46px + 68px);margin:-68px 0 0 -252px}}
+.ext-acts{display:flex;gap:8px}@media (max-width:980px){.ext-bar #mdRaw{display:none}}
+@media (max-width:980px){.ext-view iframe{height:calc(100vh - 104px)}}
+@media (max-width:640px){.ext-bar span span{display:none}}
 /* ===== SNS 통합 캘린더 ===== */
 #loginBg{z-index:110}.toast{z-index:120!important}
 .cal .card-h{padding-bottom:6px}
@@ -450,7 +460,7 @@ button.rv-row:hover{background:#f7f8fa}.rv-row.on{background:var(--mint)}
 </svg>
 
 <header class="top"><div class="wrap">
-  <div class="lft"><button type="button" class="menu-btn" id="menuBtn" aria-label="전체 메뉴 열기" aria-controls="sideNav" aria-expanded="false"><i></i><i></i><i></i></button><div class="brand"><div class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="6" cy="9.5" rx="2.2" ry="2.8"/><ellipse cx="10" cy="5.6" rx="2.2" ry="2.9"/><ellipse cx="14.6" cy="5.6" rx="2.2" ry="2.9"/><ellipse cx="18.4" cy="9.6" rx="2.2" ry="2.8"/><path d="M12.3 11c-3 0-6.3 3.6-6.3 6.4 0 2 1.6 2.9 3.3 2.9 1.2 0 2-.6 3-.6s1.8.6 3 .6c1.7 0 3.3-.9 3.3-2.9 0-2.8-3.3-6.4-6.3-6.4z"/></svg></div><div><b>dfang</b><small>운영 데스크 · 서포터즈·인플루언서</small></div></div></div>
+  <div class="lft"><button type="button" class="menu-btn" id="menuBtn" aria-label="전체 메뉴 열기" aria-controls="sideNav" aria-expanded="false"><i></i><i></i><i></i></button><div class="brand"><div class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="6" cy="9.5" rx="2.2" ry="2.8"/><ellipse cx="10" cy="5.6" rx="2.2" ry="2.9"/><ellipse cx="14.6" cy="5.6" rx="2.2" ry="2.9"/><ellipse cx="18.4" cy="9.6" rx="2.2" ry="2.8"/><path d="M12.3 11c-3 0-6.3 3.6-6.3 6.4 0 2 1.6 2.9 3.3 2.9 1.2 0 2-.6 3-.6s1.8.6 3 .6c1.7 0 3.3-.9 3.3-2.9 0-2.8-3.3-6.4-6.3-6.4z"/></svg></div><div><b>dfang</b><small>통합 운영 데스크</small></div></div></div>
   <form class="msearch" id="mSearch" role="search" autocomplete="off"><input id="mSearchIn" type="search" placeholder="메뉴 검색 (예: 가이드, 비용, 캘린더)" aria-label="메뉴 검색"><button type="submit" aria-label="검색"><svg class="ico"><use href="#i-search"/></svg></button><div class="msr" id="mSearchRes" hidden></div></form>
   <div class="topr"><button type="button" class="btn" id="saveBtn" hidden title="지금 내용을 파일 하나에 담아 내려받아요. Flow·카톡으로 보내도 누구나 열 수 있어요.">⤓ 공유용 HTML 저장</button><span class="pill"><i class="dot" id="connDot"></i><span id="connText">불러오는 중</span></span></div>
 </div></header>
@@ -466,8 +476,12 @@ button.rv-row:hover{background:#f7f8fa}.rv-row.on{background:var(--mint)}
       <ul><li><a href="#reviews" data-nav="reviews">리뷰 모아보기</a></li></ul></div>
     <div class="ngrp"><button type="button" class="ngrp-h"><span class="ngi"><svg class="ico"><use href="#i-star"/></svg></span>협업 인플루언서<i class="chev"></i></button>
       <ul><li><a href="#inf-overview" data-nav="inf-overview">대시보드 개요</a></li><li><a href="#inf-list" data-nav="inf-list">인플루언서 목록</a></li><li><a href="#inf-time" data-nav="inf-time">날짜별 현황</a></li><li><a href="#inf-deals" data-nav="inf-deals">협찬 진행·완료</a></li><li><a href="#inf-pitch" data-nav="inf-pitch">제안·회신 대기</a></li><li><a href="https://dfangcustomsimulator024.netlify.app/" target="_blank" rel="noopener">커스텀매트 금액 계산기 ↗</a></li></ul></div>
+    <div class="ngrp"><button type="button" class="ngrp-h"><span class="ngi"><svg class="ico"><use href="#i-flag"/></svg></span>광고<i class="chev"></i></button>
+      <ul><li><a href="https://dfang-ads.pages.dev/" target="_blank" rel="noopener">통합 광고 대시보드 ↗</a></li></ul></div>
+    <div class="ngrp"><button type="button" class="ngrp-h"><span class="ngi"><svg class="ico"><use href="#i-sheet"/></svg></span>MD 데일리<i class="chev"></i></button>
+      <ul><li><a href="#md-home-main" data-nav="md-home-main">매출 홈</a></li><li><a href="#md-sales-calendar" data-nav="md-sales-calendar">매출 캘린더</a></li><li><a href="#md-sales-size" data-nav="md-sales-size">품목별 상세</a></li><li><a href="#md-sales-action" data-nav="md-sales-action">제품 분석·대응</a></li><li><a href="#md-inflow-summary" data-nav="md-inflow-summary">유입·전환 분석</a></li><li><a href="#md-inflow-channels" data-nav="md-inflow-channels">채널·키워드</a></li><li><a href="#md-inflow-ads" data-nav="md-inflow-ads">광고 효율 분석</a></li><li><a href="#md-price-overview" data-nav="md-price-overview">가격·검색순위</a></li><li><a href="#md-price-marketing" data-nav="md-price-marketing">경쟁사 동향</a></li><li><a href="#md-price-strategy" data-nav="md-price-strategy">경쟁사 분석·대응</a></li><li><a href="#md-promo-board" data-nav="md-promo-board">프로모션 제안</a></li><li><a href="#md-promo-result" data-nav="md-promo-result">프로모션 결과</a></li><li><a href="#md-promo-live" data-nav="md-promo-live">라이브 제안·결과</a></li></ul></div>
   </nav>
-  <div class="side-box"><b>dfang 운영 데스크</b><span>서포터즈와 협업 인플루언서 운영을 한곳에서 봅니다.</span></div>
+  <div class="side-box"><b>dfang 운영 데스크</b><span>서포터즈·인플루언서·광고·MD를 한곳에서 봅니다.</span></div>
 </aside>
 <div class="dim" id="dim"></div>
 
@@ -627,6 +641,7 @@ button.rv-row:hover{background:#f7f8fa}.rv-row.on{background:var(--mint)}
   </div>
 </div>
 <div class="view inf-view" id="v-inf" hidden><iframe id="infFrame" title="인플루언서 관리" loading="eager"></iframe></div>
+<div class="view inf-view ext-view" id="v-md" hidden><div class="ext-bar"><span><b id="mdTitle">MD 데일리</b><span>비밀번호는 페이지를 새로 열 때마다 한 번 넣어요</span></span><div class="ext-acts"><button type="button" class="btn" id="mdRaw">원래 화면 보기</button><a class="btn" href="https://dfang-md-daily.pages.dev/" target="_blank" rel="noopener">새 창으로 열기 ↗</a></div></div><div class="ext-clip"><iframe id="mdFrame" title="MD 데일리"></iframe></div></div>
 <div class="view" id="v-calendar" hidden>
   <div class="crumb">운영 데스크 › 캘린더 › <b>통합 캘린더</b></div>
   <section class="hero">
@@ -2096,6 +2111,7 @@ function saveSnapshot() {
     var body = root.querySelector('body'); body.className = '';
     ['refreshBtn', 'editBtn', 'saveBtn'].forEach(function (id) { var n = root.querySelector('#' + id); if (n) n.hidden = true; });
     var fr = root.querySelector('#infFrame'); if (fr) fr.removeAttribute('src');
+    root.querySelectorAll('.ext-view iframe').forEach(function (n) { n.removeAttribute('src'); });
     var ct = root.querySelector('#connText'); if (ct) ct.textContent = '저장본 · ' + fmtTime(now.toISOString()) + ' 기준';
     var safe = function (o) { return JSON.stringify(o).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029'); };
     var inj = document.createElement('script');
@@ -2117,13 +2133,17 @@ $('saveBtn').addEventListener('click', saveSnapshot);
 var CUR_VIEW = (function () { try { return (location.hash || '').slice(1); } catch (e) { return ''; } })();
 var INF_URL = 'influencer/index.html';
 var INF_VIEWS = { 'inf-overview': '인플루언서 개요', 'inf-list': '인플루언서 목록', 'inf-time': '인플루언서 날짜별 현황', 'inf-deals': '협찬 진행·완료', 'inf-pitch': '제안·회신 대기' };
+/* MD 파트가 만든 대시보드. 비밀번호와 데이터는 그 사이트에만 있고 여기에는 주소와 메뉴 이름만 둬요. */
+var MD_URL = 'https://dfang-md-daily.pages.dev/';
+var MD_VIEWS = {}; document.querySelectorAll('.side-nav a[data-nav^="md-"]').forEach(function (a) { MD_VIEWS[a.dataset.nav] = a.textContent.trim(); });
 var VIEWS = { progress: '서포터즈 진행현황', members: '서포터즈 정보', messages: '서포터즈 안내 메세지', guide: '서포터즈 가이드라인', cost: '서포터즈 마케팅 비용', calendar: '통합 캘린더', reviews: '스마트스토어 리뷰' };
 function showView() {
   var v = CUR_VIEW;
-  if (!VIEWS[v] && !INF_VIEWS[v]) v = 'progress';
-  var inf = !!INF_VIEWS[v];
+  if (!VIEWS[v] && !INF_VIEWS[v] && !MD_VIEWS[v]) v = 'progress';
+  var inf = !!INF_VIEWS[v], md = !!MD_VIEWS[v];
   Object.keys(VIEWS).forEach(function (k) { var el = $('v-' + k); if (el) el.hidden = k !== v; });
-  $('v-inf').hidden = !inf; document.body.classList.toggle('inf', inf);
+  $('v-inf').hidden = !inf; $('v-md').hidden = !md; document.body.classList.toggle('inf', inf || md);
+  if (md) { $('mdTitle').textContent = 'MD 데일리 › ' + MD_VIEWS[v]; $('mdFrame').setAttribute('src', MD_URL + '#' + v.slice(3).replace('-', '/')); }
   if (inf) {
     var sub = v.slice(4), fr = $('infFrame');
     if (!fr.getAttribute('src')) fr.setAttribute('src', INF_URL + '#' + sub);
@@ -2131,7 +2151,7 @@ function showView() {
     infShown = v;
   }
   document.querySelectorAll('.side-nav a[data-nav]').forEach(function (a) { a.classList.toggle('cur', a.dataset.nav === v); if (a.dataset.nav === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  document.title = (VIEWS[v] || INF_VIEWS[v]) + ' | dfang';
+  document.title = (VIEWS[v] || INF_VIEWS[v] || MD_VIEWS[v]) + ' | dfang';
   document.body.classList.remove('side-open'); $('menuBtn').setAttribute('aria-expanded', 'false');
   if (v === 'calendar' && window.calInit) window.calInit();
   if (v === 'reviews' && window.revInit) window.revInit();
@@ -2146,9 +2166,9 @@ document.addEventListener('click', function (e) {
   var a = e.target.closest('a[href^="#"]'); if (!a) return;
   var h = a.getAttribute('href').slice(1);
   e.preventDefault();
-  if (VIEWS[h] || INF_VIEWS[h]) goView(h);
+  if (VIEWS[h] || INF_VIEWS[h] || MD_VIEWS[h]) goView(h);
 });
-window.addEventListener('hashchange', function () { var h = (location.hash || '').slice(1); if ((VIEWS[h] || INF_VIEWS[h]) && h !== CUR_VIEW) { CUR_VIEW = h; showView(); } });
+window.addEventListener('hashchange', function () { var h = (location.hash || '').slice(1); if ((VIEWS[h] || INF_VIEWS[h] || MD_VIEWS[h]) && h !== CUR_VIEW) { CUR_VIEW = h; showView(); } });
 var infQueue = null;
 $('infFrame').addEventListener('load', function () { if (infQueue) { var a = infQueue; infQueue = null; setTimeout(function () { $('infFrame').contentWindow.postMessage({ infAct: a }, '*'); }, 300); } });
 document.querySelectorAll('[data-infact]').forEach(function (a) {
@@ -2167,6 +2187,7 @@ window.addEventListener('message', function (e) {
 });
 $('menuBtn').addEventListener('click', function () { var o = document.body.classList.toggle('side-open'); this.setAttribute('aria-expanded', o ? 'true' : 'false'); });
 $('dim').addEventListener('click', function () { document.body.classList.remove('side-open'); $('menuBtn').setAttribute('aria-expanded', 'false'); });
+$('mdRaw').addEventListener('click', function () { var raw = $('v-md').classList.toggle('raw'); this.textContent = raw ? '메뉴 합쳐 보기' : '원래 화면 보기'; });
 showView();
 
 load();
@@ -2176,16 +2197,16 @@ load();
   var form = document.getElementById('mSearch'), inp = document.getElementById('mSearchIn'), box = document.getElementById('mSearchRes');
   if (!form) return;
   var KW = { calendar: '일정 콘텐츠 업로드', progress: '미션 제출', members: '멤버 연락처 주소', messages: '안내 공지 문자', guide: '가이드 가이드라인 커스텀매트 러그매트', cost: '비용 예산 금액', reviews: '후기 별점 평점 구매평 스토어', 'inf-overview': '인플루언서 개요', 'inf-list': '인플루언서 목록', 'inf-time': '날짜', 'inf-deals': '협찬', 'inf-pitch': '제안 회신' };
-  var items = [].slice.call(document.querySelectorAll('.side-nav a[data-nav]')).map(function (a) {
+  var items = [].slice.call(document.querySelectorAll('.side-nav a[data-nav],.side-nav a[href*="dfang-ads"]')).map(function (a) {
     var g = a.closest('.ngrp').querySelector('.ngrp-h').textContent.trim();
-    return { a: a, name: a.textContent.trim(), grp: g, key: (a.textContent + ' ' + g + ' ' + (KW[a.getAttribute('data-nav')] || '')).toLowerCase().replace(/\s/g, '') };
+    return { a: a, name: a.textContent.trim(), grp: g, key: (a.textContent + ' ' + g + ' ' + (/^md-/.test(a.getAttribute('data-nav')) ? '엠디 ' : a.dataset.nav ? '' : '광고비 예산 소재 네이버 메타 meta roas') + (KW[a.getAttribute('data-nav')] || '')).toLowerCase().replace(/\s/g, '') };
   });
   var hits = [], on = 0;
   function draw() {
     var q = inp.value.toLowerCase().replace(/\s/g, '');
     if (!q) { box.hidden = true; return; }
     hits = items.filter(function (it) { return it.key.indexOf(q) >= 0; }); on = 0;
-    box.innerHTML = hits.length ? hits.map(function (it, i) { return '<a href="#' + it.a.getAttribute('data-nav') + '" data-i="' + i + '"' + (i === on ? ' class="on"' : '') + '>' + it.name + '<small>' + it.grp + '</small></a>'; }).join('') : '<div class="none">찾는 메뉴가 없어요</div>';
+    box.innerHTML = hits.length ? hits.map(function (it, i) { return '<a href="' + it.a.getAttribute('href') + '"' + (it.a.target ? ' target="_blank" rel="noopener"' : '') + ' data-i="' + i + '"' + (i === on ? ' class="on"' : '') + '>' + it.name + '<small>' + it.grp + '</small></a>'; }).join('') : '<div class="none">찾는 메뉴가 없어요</div>';
     box.hidden = false;
   }
   function done() { inp.value = ''; box.hidden = true; inp.blur(); }
