@@ -445,6 +445,17 @@ button.rv-row:hover{background:#f7f8fa}.rv-row.on{background:var(--mint)}
 .rv-range{display:inline-flex;align-items:center;gap:6px}.rv-range[hidden]{display:none}
 .rv-th{font-size:13px;font-weight:800;padding:0 19px 8px}.rv-th.bad{color:var(--red)}
 @media (max-width:1020px){.rv-g{grid-template-columns:1fr}}
+.gwrap{display:grid;grid-template-columns:260px minmax(0,960px);gap:16px;align-items:start}
+.gposts{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;position:sticky;top:80px;display:grid;gap:4px}
+.gp-h{font-size:12.5px;font-weight:800;color:var(--muted);padding:2px 6px 6px}.gp-h b{color:var(--green)}
+.gp{display:grid;gap:2px;text-align:left;border:1px solid transparent;background:none;border-radius:10px;padding:9px 10px;width:100%}
+.gp b{font-size:13.5px;line-height:1.4;color:var(--ink);overflow-wrap:anywhere}.gp span{font-size:11.5px;color:var(--faint);display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.gp:hover:not(:disabled){background:#f7f8fa}.gp.on{background:var(--mint);border-color:#ffd3b0}.gp.on b{color:var(--green2)}.gp:disabled{opacity:.45;cursor:default}
+.gnew{font-style:normal;font-size:10.5px;font-weight:800;color:#fff;background:var(--nv);border-radius:5px;padding:0 5px}
+.gp-none,.gp-old{font-size:12px;color:var(--muted);padding:4px 6px;margin:0}.gp-old{color:var(--amber)}
+.gp-del{margin-top:6px;border:0;background:none;color:var(--red);font-size:12px;font-weight:700;text-align:left;padding:4px 6px}
+.gsp{flex:1}
+@media (max-width:1100px){.gwrap{grid-template-columns:1fr}.gposts{position:static}}
 </style>
 </head>
 <body>
@@ -1133,6 +1144,7 @@ function callServer(fn, arg) {
   });
 }
 function toast(msg) {
+  document.querySelectorAll('.toast').forEach(function (x) { x.remove(); });
   var t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t);
   setTimeout(function () { t.remove(); }, 2600);
 }
@@ -1590,7 +1602,26 @@ function docSeed(kind) {
   ].map(function (x) { return { id: newId('m'), title: x[0], body: x[1], tag: '' }; });
   return (GUIDE_SEED[DOC.gname] || [{ tag: 'head', title: '디팡 ' + DOC.gname + ' 가이드', body: '' }]).map(function (x) { return { id: newId('g'), tag: x.tag, title: x.title, body: x.body }; });
 }
-function docCoh(kind) { return kind === 'guide' ? DOC.gname : state.cohort; }
+function docCoh(kind) { return kind === 'guide' ? guideKey() : state.cohort; }
+/* 가이드는 게시판처럼: 글 하나 = 저장 키 하나 ("커스텀매트|글번호"). 예전 글은 지우지 않고 목록에 남아요. */
+function guideTs(key) { var i = key.indexOf('|'); return i < 0 ? 0 : parseInt(key.slice(i + 1), 36) || 0; }
+function guidePosts() {
+  var g = DOC.gname, map = {};
+  (DOC.all || []).forEach(function (x) {
+    if (x.kind !== 'guide' || !(x.cohort === g || x.cohort.indexOf(g + '|') === 0)) return;
+    var p = map[x.cohort] || (map[x.cohort] = { key: x.cohort, title: '', by: x.updatedBy || '', at: x.updatedAt || '' });
+    if (x.tag === 'head' && !p.title) p.title = x.title;
+  });
+  var list = Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) { return guideTs(b.key) - guideTs(a.key); });
+  if (DOC.gnew && !map[DOC.gnew]) list.unshift({ key: DOC.gnew, title: '', by: state.editor || '', at: '작성 중', draft: true });
+  return list;
+}
+function guideKey() {
+  var list = guidePosts();
+  if (DOC.gpost && list.some(function (p) { return p.key === DOC.gpost; })) return DOC.gpost;
+  var real = list.filter(function (p) { return !p.draft; });
+  return real.length ? real[0].key : DOC.gname;
+}
 function docLocal() { try { return JSON.parse(localStorage.getItem(DOC.LS) || '[]'); } catch (e) { return []; } }
 function docCanEdit() { if (window.__SNAPSHOT__) return false; return DOC.mode === 'local' || !!state.code || !!(window.google && google.script && google.script.run); }
 function docLoad(kind) {
@@ -1615,8 +1646,12 @@ function docBar(kind) {
     : w.seeded ? '<span class="st">기본 양식이에요. 고친 뒤 변경 저장을 누르면 ' + (DOC.mode === 'local' ? '이 브라우저에' : '팀 공유 시트에') + ' 저장돼요.</span>'
     : '<span class="st">' + (DOC.mode === 'local' ? '이 브라우저에 저장됨' : '최근 저장: ' + esc(w.meta)) + '</span>';
   var local = DOC.mode === 'local' ? '<div class="notice" style="flex-basis:100%;margin:0 0 4px">아직 팀 공유 저장이 연결되지 않아서 <b>이 브라우저에만</b> 저장돼요. Apps Script 코드를 업데이트하면 팀원 모두 같은 내용을 봐요.</div>' : '';
-  if (window.__SNAPSHOT__) return kind === 'guide' ? '<button type="button" class="btn" id="guideCopy">공유용 텍스트 복사</button><button type="button" class="btn" id="guideHtml">HTML 다운로드</button>' : '<span class="st">공유용 저장본이에요. 수정은 대시보드 링크에서 해 주세요.</span>';
-  if (kind === 'guide') return local + (DOC.gedit ? '<button type="button" class="btn pri" data-docsave="guide">변경 저장</button><button type="button" class="btn" data-gcancel="1">취소</button>' : '<button type="button" class="btn pri" data-gedit="1">✎ 수정하기</button><button type="button" class="btn" data-docadd="guide">+ 섹션 추가</button><button type="button" class="btn" id="guideCopy">공유용 텍스트 복사</button><button type="button" class="btn" id="guideHtml">HTML 다운로드</button>') + st;
+  if (window.__SNAPSHOT__) return kind === 'guide' ? '<button type="button" class="btn" id="guidePdf">PDF 다운로드</button><button type="button" class="btn" id="guideHtml">HTML 다운로드</button><button type="button" class="btn" id="guideCopy">텍스트 복사</button>' : '<span class="st">공유용 저장본이에요. 수정은 대시보드 링크에서 해 주세요.</span>';
+  if (kind === 'guide') {
+    var dl = '<span class="gsp"></span><button type="button" class="btn" id="guidePdf">PDF 다운로드</button><button type="button" class="btn" id="guideHtml">HTML 다운로드</button><button type="button" class="btn" id="guideCopy">텍스트 복사</button>';
+    if (DOC.gedit) return local + '<button type="button" class="btn pri" data-docsave="guide">' + (DOC.gnew === guideKey() ? '새 글 올리기' : '변경 저장') + '</button><button type="button" class="btn" data-gcancel="1">취소</button>' + (DOC.dirty ? '<span class="st dirty">저장하지 않은 변경이 있어요</span>' : '');
+    return local + '<button type="button" class="btn pri" data-gnew="1">+ 새 글 만들기</button><button type="button" class="btn" data-gedit="1">이 글 고치기</button>' + dl;
+  }
   return local + (edit ? '<button type="button" class="btn pri" data-docsave="' + kind + '">변경 저장</button>' : '<button type="button" class="btn pri" data-docedit="' + kind + '">✎ 편집 시작</button>') + st;
 }
 function docRender(kind) {
@@ -1635,14 +1670,19 @@ function docRender(kind) {
     var ge = DOC.gedit;
     $('gtabs').innerHTML = GUIDE_NAMES.map(function (n) { return '<button type="button" role="tab" aria-selected="' + (n === DOC.gname) + '" class="' + (n === DOC.gname ? 'on' : '') + '" data-gname="' + esc(n) + '">' + esc(n) + ' 가이드</button>'; }).join('');
     document.body.classList.toggle('docedit', ge);
-    box.innerHTML = '<article class="gdoc' + (ge ? ' editing' : '') + '">' + w.items.map(function (it, i) {
+    var posts = guidePosts(), cur = guideKey(), latest = (posts.filter(function (p) { return !p.draft; })[0] || {}).key;
+    var plist = '<aside class="gposts"><div class="gp-h">' + esc(DOC.gname) + ' 가이드 글 <b>' + posts.length + '</b></div>' + (posts.length ? posts.map(function (p) {
+      return '<button type="button" class="gp' + (p.key === cur ? ' on' : '') + '" data-gpost="' + esc(p.key) + '"' + (ge && p.key !== cur ? ' disabled' : '') + '><b>' + esc(p.draft ? '새 글 (작성 중)' : (p.title || '제목 없음')) + '</b><span>' + (p.key === latest ? '<i class="gnew">최신</i>' : '') + esc([p.by, p.at].filter(Boolean).join(' · ') || (guideTs(p.key) ? '' : '처음 가이드')) + '</span></button>';
+    }).join('') : '<p class="gp-none">아직 저장된 글이 없어요. 지금 보이는 기본 가이드로 새 글을 만들어 보세요.</p>') +
+      (!ge && posts.length && cur !== latest ? '<p class="gp-old">예전 글을 보고 있어요.</p>' : '') + (!ge && posts.length && !guidePosts().some(function (p) { return p.draft; }) && docCanEdit() ? '<button type="button" class="gp-del" data-gdel="1">이 글 삭제</button>' : '') + '</aside>';
+    box.innerHTML = '<div class="gwrap">' + plist + '<article class="gdoc' + (ge ? ' editing' : '') + '">' + w.items.map(function (it, i) {
       if (it.tag === 'head') return ge
         ? '<div class="doc gsec head" data-i="' + i + '"><input class="gt1" data-f="title" value="' + esc(it.title) + '" aria-label="가이드 제목"><textarea data-f="body" aria-label="인사말">' + esc(it.body) + '</textarea></div>'
         : '<header class="ghead"><h2>' + esc(it.title) + '</h2><p>' + linkify(it.body) + '</p></header>';
       return ge
         ? '<section class="doc gsec" data-i="' + i + '"><div class="doc-h"><input class="gt2" data-f="title" value="' + esc(it.title) + '" aria-label="섹션 제목"><button type="button" class="btn del" data-rm="' + i + '">삭제</button></div><textarea data-f="body" aria-label="섹션 내용">' + esc(it.body) + '</textarea></section>'
         : '<section class="gsec" id="gs-' + i + '"><h3>' + esc(it.title) + '</h3><div class="gbody">' + linkify(it.body) + '</div></section>';
-    }).join('') + (ge ? '<button type="button" class="btn pri" data-docadd="guide">+ 섹션 추가</button>' : '') + '</article>';
+    }).join('') + (ge ? '<button type="button" class="btn pri" data-docadd="guide">+ 섹션 추가</button>' : '') + '</article></div>';
   }
   docFit(box);
 }
@@ -1658,11 +1698,28 @@ document.addEventListener('input', function (e) {
 });
 document.addEventListener('change', function (e) { if (e.target.closest('.doc') && e.target.dataset.f === 'tag') e.target.dispatchEvent(new Event('input', { bubbles: true })); });
 document.addEventListener('click', function (e) {
-  var b = e.target.closest('[data-docadd],[data-docsave],[data-docedit],[data-gedit],[data-gcancel],[data-copy],[data-rm]'); if (!b || !b.closest('#v-messages,#v-guide')) return;
+  var b = e.target.closest('[data-docadd],[data-docsave],[data-docedit],[data-gedit],[data-gcancel],[data-copy],[data-rm],[data-gnew],[data-gpost],[data-gdel]'); if (!b || !b.closest('#v-messages,#v-guide')) return;
   var kind = b.closest('#v-messages') ? 'msg' : 'guide', w = docWork(kind);
   if (b.dataset.docedit) { askLogin(function () { docRender(kind); }); return; }
   if (b.dataset.gedit) { var on = function () { DOC.gedit = true; docRender('guide'); }; if (docCanEdit()) on(); else askLogin(on); return; }
-  if (b.dataset.gcancel) { if (DOC.dirty && !confirm('고친 내용을 버릴까요?')) return; DOC.dirty = false; DOC.gedit = false; delete DOC.work['guide|' + docCoh('guide')]; docRender('guide'); return; }
+  if (b.dataset.gcancel) { if (DOC.dirty && !confirm('고친 내용을 버릴까요?')) return; delete DOC.work['guide|' + docCoh('guide')]; DOC.dirty = false; DOC.gedit = false; if (DOC.gnew) { DOC.gnew = null; DOC.gpost = null; } docRender('guide'); return; }
+  if (b.dataset.gpost) { if (DOC.gedit) return; DOC.gpost = b.dataset.gpost; docRender('guide'); window.scrollTo(0, $('gtabs').getBoundingClientRect().top + scrollY - 80); return; }
+  if (b.dataset.gnew) {
+    var mk = function () {
+      var from = docWork('guide').items, key = DOC.gname + '|' + Date.now().toString(36);
+      DOC.work['guide|' + key] = { items: from.map(function (x) { return { id: newId('g'), title: x.title, body: x.body, tag: x.tag }; }), seeded: false, meta: '' };
+      DOC.gnew = key; DOC.gpost = key; DOC.gedit = true; DOC.dirty = true; docRender('guide');
+      var t = $('docs-guide').querySelector('.gt1'); if (t) { t.focus(); t.select(); }
+      toast('지금 글을 복사해 새 글을 열었어요. 고친 뒤 새 글 올리기를 누르세요');
+    };
+    if (docCanEdit()) mk(); else askLogin(mk); return;
+  }
+  if (b.dataset.gdel) {
+    var key0 = guideKey(), t0 = (guidePosts().filter(function (p) { return p.key === key0; })[0] || {}).title || '이 글';
+    if (!confirm('"' + t0 + '" 글을 지울까요? 지우면 되돌릴 수 없어요.')) return;
+    if (!docCanEdit()) { askLogin(function () { b.click(); }); return; }
+    DOC.gpost = key0; w.items = []; DOC.gdel = true; docSave('guide', b); return;
+  }
   if (b.dataset.docadd) {
     if (!docCanEdit()) { askLogin(function () { b.click(); }); return; }
     if (kind === 'guide') DOC.gedit = true;
@@ -1687,18 +1744,19 @@ function docSave(kind, btn) {
     var now = new Date().toLocaleString('ko-KR');
     var mine = items.map(function (x, i) { return Object.assign({}, x, { kind: kind, cohort: docCoh(kind), order: String(i + 1), updatedBy: state.editor || '', updatedAt: now }); });
     try { localStorage.setItem(DOC.LS, JSON.stringify(rest.concat(mine))); } catch (er) {}
-    DOC.all = rest.concat(mine); DOC.dirty = false; w.seeded = false; if (kind === 'guide') DOC.gedit = false; docRender(kind); toast('저장했어요 (이 브라우저)'); return;
+    DOC.all = rest.concat(mine); DOC.dirty = false; w.seeded = false; if (kind === 'guide') guideSaved(); docRender(kind); toast(kind === 'guide' && !items.length ? '글을 지웠어요' : '저장했어요 (이 브라우저)'); return;
   }
   btn.disabled = true;
   deskApi('docSaveAll', { code: state.code, editor: state.editor, cohort: docCoh(kind), kind: kind, items: items }).then(function (d) {
     DOC.all = DOC.all.filter(function (x) { return !(x.kind === kind && x.cohort === docCoh(kind)); }).concat(d.items);
-    DOC.dirty = false; if (kind === 'guide') DOC.gedit = false; delete DOC.work[kind + '|' + docCoh(kind)]; docRender(kind); toast('저장했어요. 팀원 모두에게 보여요');
+    DOC.dirty = false; delete DOC.work[kind + '|' + docCoh(kind)]; if (kind === 'guide') guideSaved(); docRender(kind); toast(kind === 'guide' && !items.length ? '글을 지웠어요' : '저장했어요. 팀원 모두에게 보여요');
   }, function (er) {
     btn.disabled = false;
     if (/편집 코드/.test(er.message)) { state.code = ''; try { sessionStorage.removeItem('spEdit'); } catch (x) {} askLogin(function () { docSave(kind, btn); }); return; }
     toast(er.message === 'NO_SERVER' ? '서버에 연결하지 못했어요' : er.message);
   });
 }
+function guideSaved() { if (DOC.gdel) { delete DOC.work['guide|' + DOC.gpost]; DOC.gpost = null; } DOC.gdel = false; DOC.gedit = false; DOC.gnew = null; }
 function copyText(t, msg) {
   var done = function () { toast(msg); };
   if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(done, fallback); else fallback();
@@ -1708,7 +1766,7 @@ document.addEventListener('click', function (e) {
   var t = e.target.closest('[data-gname]'); if (!t || t.dataset.gname === DOC.gname) return;
   if (DOC.dirty && !confirm('저장하지 않은 변경이 있어요. 다른 가이드로 넘어갈까요?')) return;
   if (DOC.dirty) delete DOC.work['guide|' + DOC.gname];
-  DOC.dirty = false; DOC.gedit = false; DOC.gname = t.dataset.gname; docRender('guide');
+  DOC.dirty = false; DOC.gedit = false; DOC.gnew = null; DOC.gpost = null; DOC.gname = t.dataset.gname; docRender('guide');
 });
 function guideHtml(items) {
   var head = items.filter(function (x) { return x.tag === 'head'; })[0] || { title: '디팡 가이드', body: '' };
@@ -1730,6 +1788,15 @@ document.addEventListener('click', function (e) {
   var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '디팡-' + DOC.gname + '-가이드.html';
   document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   toast('HTML 파일을 내려받았어요');
+});
+document.addEventListener('click', function (e) {
+  if (!e.target.closest('#guidePdf')) return;
+  var html = guideHtml(docWork('guide').items).replace('</style>', '@page{margin:14mm}@media print{.w{padding:0;max-width:none}.doc{border:0;padding:0 4px}section{break-inside:avoid-page}}</style>');
+  var f = document.createElement('iframe'); f.setAttribute('aria-hidden', 'true'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+  document.body.appendChild(f);
+  var d = f.contentWindow.document; d.open(); d.write(html); d.close();
+  setTimeout(function () { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (er) { toast('인쇄 창을 열지 못했어요. HTML 다운로드 후 파일에서 인쇄해 주세요'); } setTimeout(function () { f.remove(); }, 60000); }, 400);
+  toast('인쇄 창에서 대상을 "PDF로 저장"으로 골라 주세요');
 });
 document.addEventListener('click', function (e) {
   if (!e.target.closest('#guideCopy')) return;
