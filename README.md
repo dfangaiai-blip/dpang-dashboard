@@ -4,6 +4,10 @@
 
 데이터는 디팡 구글 계정의 Apps Script 웹앱(구글시트)에서 불러옵니다. index.html 안 `API_URL` 참고.
 
+## 스마트스토어 리뷰
+
+네이버 커머스API에는 리뷰 조회가 없어서, 스마트스토어센터에서 받은 리뷰 엑셀을 "리뷰 모아보기" 화면에서 올리면 구글시트에 저장됩니다. 구매자 ID·주문번호는 저장하지 않습니다.
+
 ## 인플루언서 관리 대시보드
 
 화면: https://dfangaiai-blip.github.io/dpang-dashboard/influencer/
