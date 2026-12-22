@@ -12,7 +12,7 @@
 
 화면: https://dfangaiai-blip.github.io/dpang-dashboard/influencer/
 
-디팡 인플루언서(인스타·유튜브·브랜드커넥트·공구) 섭외 현황. 팀 공유 저장은 구글시트 Apps Script 웹앱으로 합니다. `influencer/Code.gs.txt` 를 시트의 Apps Script에 붙여넣어 웹앱으로 배포하고, `influencer/index.html` 의 `API_BAKED` 에 주소를 넣으세요. 연결 전에는 시트 기준 270명이 보이고 수정은 각자 브라우저에만 저장됩니다.
+디팡 인플루언서(인스타·유튜브·브랜드커넥트·공구) 섭외 현황. 운영 데스크와 같은 Apps Script 웹앱(`infList`·`infSave`·`infImport`·`infDelete`)으로 읽고 저장합니다. 저장 위치는 "디팡 운영 데스크 저장 데이터" 시트의 "협업 인플루언서" 탭이고, 추가·수정·삭제와 연락처 보기는 편집 코드가 필요합니다. Apps Script에 이 기능이 아직 배포되지 않았으면 미리보기 모드로 열립니다.
 
 ## 다른 파트 대시보드
 
