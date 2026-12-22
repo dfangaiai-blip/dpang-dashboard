@@ -258,6 +258,8 @@ body.inf main.wrap{padding:0;max-width:none}
 #adsBox iframe{background:#fff}
 .gate{display:grid;place-items:center;min-height:calc(100vh - var(--head));padding:24px 18px}.gate[hidden]{display:none}
 .gate form{width:min(390px,100%);background:#fff;border:1px solid var(--line);border-top:3px solid var(--nv);border-radius:16px;padding:30px 28px 24px}
+body.locked .top,body.locked .side-nav,body.locked .dim{display:none!important}body.locked main.wrap{margin-left:0;max-width:none}
+.gate a[hidden]{display:none}
 .gate h2{font-size:20px;margin:0 0 6px}.gate p{margin:0 0 20px;font-size:13.5px;line-height:1.6;color:var(--muted)}
 .gate label{display:block;font-size:13px;font-weight:700}
 .gate input{display:block;width:100%;margin-top:8px;padding:12px 13px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px}
@@ -1023,7 +1025,7 @@ $('miss').addEventListener('click', function (e) {
   var done = function () { b.textContent = '복사됨'; setTimeout(function () { b.textContent = '이름 복사'; }, 1400); };
   if (navigator.clipboard) navigator.clipboard.writeText(b.dataset.copy).then(done, function () {}); else done();
 });
-if (AUTO_REFRESH_SEC > 0) setInterval(function () { if (!state.demo && !window.__PREVIEW__ && !document.hidden && $('ed').hidden && !state.saving) load(); }, AUTO_REFRESH_SEC * 1000);
+if (AUTO_REFRESH_SEC > 0) setInterval(function () { if (booted && !state.demo && !window.__PREVIEW__ && !document.hidden && $('ed').hidden && !state.saving) load(); }, AUTO_REFRESH_SEC * 1000);
 
 /* ---------- 예시 데이터 (시트 연결 전 미리보기용, 실제 인물 아님) ---------- */
 function makeDemo() {
@@ -1895,7 +1897,7 @@ function saveSnapshot() {
     ['refreshBtn', 'editBtn', 'saveBtn'].forEach(function (id) { var n = root.querySelector('#' + id); if (n) n.hidden = true; });
     var fr = root.querySelector('#infFrame'); if (fr) fr.removeAttribute('src');
     root.querySelectorAll('.ext-view iframe').forEach(function (n) { n.removeAttribute('src'); });
-    root.querySelector('#adsBox').textContent = ''; /* 광고 실적은 공유 파일에 절대 넣지 않아요 */
+    root.querySelector('#v-gate').hidden = true; root.querySelector('#adsBox').textContent = ''; /* 광고 실적은 공유 파일에 절대 넣지 않아요 */
     var ct = root.querySelector('#connText'); if (ct) ct.textContent = '저장본 · ' + fmtTime(now.toISOString()) + ' 기준';
     var safe = function (o) { return JSON.stringify(o).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029'); };
     var inj = document.createElement('script');
@@ -1921,25 +1923,29 @@ var INF_VIEWS = { 'inf-overview': '인플루언서 개요', 'inf-list': '인플�
 var MD_URL = 'https://dfang-md-daily.pages.dev/';
 var MD_VIEWS = {}; document.querySelectorAll('.side-nav a[data-nav^="md-"]').forEach(function (a) { MD_VIEWS[a.dataset.nav] = a.textContent.trim(); });
 var VIEWS = { progress: '서포터즈 진행현황', messages: '서포터즈 안내 메세지', guide: '서포터즈 가이드라인', cost: '서포터즈 마케팅 비용', reviews: '스마트스토어 리뷰' };
-/* ---------- 비밀번호 한 번으로 광고 · MD 열기 ----------
-   비밀번호 확인은 각 파트가 해요(광고는 서버, MD는 MD 사이트). 여기에는 비밀번호도 실적도 적어 두지 않고, 넣은 비밀번호는 화면이 열려 있는 동안만 기억해요. */
-var ADS_URL = 'https://dfang-ads.pages.dev/', MD_ORIGIN = 'https://dfang-md-daily.pages.dev';
-/* 광고는 비밀번호 없이 보기로 했어요(토리 결정). 광고 서버가 ADS_OPEN 요청을 받아 주면 바로 열리고, 아직이면 비밀번호 칸이 나와요. ADS_OPEN은 비밀번호가 아니라 "공개 화면 주세요"라는 약속된 말이에요. */
-var ADS_OPEN = 'dfang-open';
-var PASS = '', ADS = { frame: null, busy: false, msg: '', open: true }, MDG = { linked: false, need: false, msg: '' };
-function gateFor(v) { return v === 'ads' ? !ADS.frame : !!MD_VIEWS[v] && MDG.need; }
+/* ---------- 첫 화면 비밀번호 ----------
+   대시보드를 처음 열 때 한 번만 넣으면 광고 · MD · 나머지 메뉴를 다시 묻지 않고 봐요. 새로고침해도 같은 탭에서는 다시 묻지 않아요.
+   맞는지는 광고 서버가 확인해요. 여기에는 비밀번호를 적어 두지 않아요.
+   주의: 광고와 MD는 비밀번호가 없으면 데이터가 오지 않지만, 서포터즈 · 인플루언서 등은 화면만 가려요(데이터 주소는 공개). */
+var ADS_URL = 'https://dfang-ads.pages.dev/', MD_ORIGIN = 'https://dfang-md-daily.pages.dev', PASS_KEY = 'dfangDeskPass';
+function keepPass(v) { try { if (v) sessionStorage.setItem(PASS_KEY, v); else sessionStorage.removeItem(PASS_KEY); } catch (e) {} }
+var IS_SNAP = !!window.__SNAPSHOT__; /* 공유용 저장본은 잠그지 않아요 */
+var PASS = IS_SNAP ? '' : (function () { try { return sessionStorage.getItem(PASS_KEY) || ''; } catch (e) { return ''; } })();
+var LOCKED = !IS_SNAP && !PASS, booted = false;
+var ADS = { html: '', frame: null, busy: false, msg: '' }, MDG = { need: false, msg: '' };
+function gateFor(v) { return LOCKED || (v === 'ads' ? !ADS.html : !!MD_VIEWS[v] && MDG.need); }
 function drawGate() {
-  var ads = CUR_VIEW === 'ads', wait = ads && ADS.busy;
+  var ads = LOCKED || CUR_VIEW === 'ads', wait = ads && ADS.busy;
   $('gateBtn').disabled = $('gateIn').disabled = wait;
-  $('gateIn').required = !(ads && ADS.open); /* 연결만 실패했으면 "열기"만 눌러도 다시 시도해요 */
+  $('gateIn').required = !(ads && PASS); /* 연결만 실패했으면 "열기"만 눌러도 다시 시도해요 */
   $('gateMsg').classList.toggle('wait', wait);
-  $('gateMsg').textContent = wait ? '광고 대시보드를 불러오는 중이에요. 10초쯤 걸릴 수 있어요.' : (ads ? ADS : MDG).msg;
-  $('gateTxt').textContent = MDG.linked ? '비밀번호를 한 번만 넣으면 광고와 MD가 함께 열려요.' : '비밀번호를 넣으면 이 화면에서 바로 열려요.';
-  $('gateAlt').href = ads ? ADS_URL : MD_URL;
+  $('gateMsg').textContent = wait ? (LOCKED ? '확인하는 중이에요. 10초쯤 걸릴 수 있어요.' : '광고 대시보드를 불러오는 중이에요. 10초쯤 걸릴 수 있어요.') : (ads ? ADS : MDG).msg;
+  $('gateTxt').textContent = LOCKED ? '처음 한 번만 비밀번호를 넣으면 모든 메뉴를 볼 수 있어요.' : ads ? '비밀번호를 넣으면 이 화면에서 바로 열려요.' : 'MD 비밀번호가 달라요. MD 비밀번호를 넣어 주세요.';
+  $('gateAlt').hidden = LOCKED; $('gateAlt').href = ads ? ADS_URL : MD_URL;
 }
 function openAds() {
-  if (ADS.busy || !(ADS.open || PASS)) return;
-  var pass = ADS.open ? ADS_OPEN : PASS, bad = false;
+  if (ADS.busy || !PASS) return;
+  var pass = PASS, bad = false;
   ADS.busy = true; ADS.msg = '';
   /* 광고 서버 주소는 광고 사이트에서 그때그때 읽어서, 마케터가 서버를 새로 배포해도 따라가요. */
   fetch(ADS_URL, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' }).then(function (r) { if (!r.ok) throw Error(); return r.text(); }).then(function (t) {
@@ -1948,43 +1954,52 @@ function openAds() {
   }).then(function (r) { if (!r.ok) throw Error(); return r.json(); }).then(function (d) {
     if (!d.html) { bad = true; throw Error(); }
     if (typeof d.html !== 'string' || !/^<!doctype html>/i.test(d.html)) throw Error();
-    if (!ADS.open && PASS !== pass) return;
-    var f = document.createElement('iframe'); f.title = '통합 광고 대시보드';
-    f.setAttribute('sandbox', 'allow-scripts'); f.srcdoc = d.html;
-    $('adsBox').textContent = ''; $('adsBox').appendChild(f); ADS.frame = f;
+    ADS.html = d.html; LOCKED = false; keepPass(pass);
   }).catch(function () {
-    if (bad && ADS.open) { ADS.open = false; ADS.again = !!PASS; return; } /* 서버가 아직 비밀번호를 받는 중 */
-    ADS.msg = bad ? '비밀번호가 맞지 않아요.' : '광고 대시보드에 연결하지 못했어요. 잠시 뒤 다시 눌러 주세요.';
-  }).then(function () { ADS.busy = false; if (ADS.again) { ADS.again = false; openAds(); return; } if (CUR_VIEW === 'ads') { showView(); if (!ADS.frame) $('gateIn').focus(); } });
+    if (bad) { PASS = ''; keepPass(''); LOCKED = !IS_SNAP; }
+    ADS.msg = bad ? '비밀번호가 맞지 않아요.' : '비밀번호를 확인하는 서버에 연결하지 못했어요. 잠시 뒤 다시 눌러 주세요.';
+  }).then(function () {
+    ADS.busy = false;
+    if (LOCKED || !booted || CUR_VIEW === 'ads') { showView(); if (!$('v-gate').hidden) $('gateIn').focus(); }
+  });
 }
-function closeAds() { $('adsBox').textContent = ''; ADS.frame = null; }
-function sendMd() { MDG.need = false; MDG.msg = ''; $('mdFrame').contentWindow.postMessage({ dfangPass: PASS }, MD_ORIGIN); }
+/* 광고 화면은 광고 메뉴를 처음 볼 때 그려요(숨긴 채 그리면 그래프 크기가 틀어져요). */
+function drawAds() {
+  if (ADS.frame) return;
+  var f = document.createElement('iframe'); f.title = '통합 광고 대시보드';
+  f.setAttribute('sandbox', 'allow-scripts'); f.srcdoc = ADS.html;
+  $('adsBox').appendChild(f); ADS.frame = f;
+}
+function closeAds() { $('adsBox').textContent = ''; ADS.frame = null; ADS.html = ''; }
+function sendMd(p) { MDG.need = false; MDG.msg = ''; $('mdFrame').contentWindow.postMessage({ dfangPass: p }, MD_ORIGIN); }
 $('gateForm').addEventListener('submit', function (e) {
-  e.preventDefault(); PASS = $('gateIn').value; $('gateIn').value = '';
-  if (CUR_VIEW === 'ads') { openAds(); drawGate(); } else { sendMd(); showView(); }
+  e.preventDefault(); var v = $('gateIn').value; $('gateIn').value = '';
+  if (LOCKED || CUR_VIEW === 'ads') { PASS = v || PASS; openAds(); drawGate(); } else if (v) { sendMd(v); showView(); }
 });
 $('adsReload').addEventListener('click', function () { closeAds(); openAds(); showView(); });
 window.addEventListener('message', function (e) {
-  if (ADS.frame && e.source === ADS.frame.contentWindow && e.data === 'dfExit') {
-    if (ADS.open) return; /* 비밀번호 없이 열린 화면은 잠글 것이 없어요 */ /* 광고 화면의 나가기: 둘 다 잠가요 */
-    PASS = ''; ADS.msg = ''; closeAds(); $('mdFrame').setAttribute('src', 'about:blank'); showView(); return;
+  if (ADS.frame && e.source === ADS.frame.contentWindow && e.data === 'dfExit') { /* 광고 화면의 나가기: 대시보드 전체를 잠가요 */
+    keepPass(''); location.reload(); return;
   }
   if (e.origin !== MD_ORIGIN || e.source !== $('mdFrame').contentWindow || !e.data) return;
   /* MD 사이트에 연결 코드가 들어가면 신호가 와요. 신호가 없으면 예전처럼 MD 화면에서 비밀번호를 넣어요. */
-  if (e.data.dfangMd === 'ready') { MDG.linked = true; if (PASS) sendMd(); else { MDG.need = true; MDG.msg = ''; if (MD_VIEWS[CUR_VIEW]) showView(); } }
+  if (e.data.dfangMd === 'ready') { if (PASS) sendMd(PASS); else { MDG.need = true; if (MD_VIEWS[CUR_VIEW]) showView(); } }
   if (e.data.dfangMd === 'fail') { MDG.need = true; MDG.msg = '비밀번호가 맞지 않아요.'; if (MD_VIEWS[CUR_VIEW]) showView(); }
 });
 function showView() {
+  document.body.classList.toggle('locked', LOCKED);
+  if (LOCKED) { document.querySelectorAll('main > .view').forEach(function (n) { n.hidden = n.id !== 'v-gate'; }); document.title = '대시보드 열기 | dfang'; drawGate(); return; }
+  if (!booted) { booted = true; load(); if (PASS && !ADS.html) openAds(); }
   var v = CUR_VIEW, toMembers = v === 'members'; /* 서포터즈 정보는 진행현황 화면 아래로 합침 */
   if (toMembers) v = CUR_VIEW = 'progress';
   if (v === 'inf-pitch') { v = CUR_VIEW = 'inf-list'; setHash(v); } /* 목록에 합친 옛 메뉴 주소 */
   if (!known(v)) v = CUR_VIEW = window.__SNAPSHOT__ ? 'progress' : 'md-home-main'; /* 첫 화면은 홈. 공유용 저장본은 비밀번호 없이 보이는 진행현황부터 */
   var inf = !!INF_VIEWS[v], md = !!MD_VIEWS[v], ads = v === 'ads';
-  if (ads && !ADS.frame && !ADS.msg) openAds();
+  if (ads && !ADS.html && !ADS.msg) openAds();
   var gate = gateFor(v);
   Object.keys(VIEWS).forEach(function (k) { var el = $('v-' + k); if (el) el.hidden = k !== v; });
   $('v-inf').hidden = !inf; $('v-md').hidden = !md || gate; $('v-ads').hidden = !ads || gate; $('v-gate').hidden = !gate; document.body.classList.toggle('inf', inf || md || ads);
-  if (gate) drawGate();
+  if (gate) drawGate(); else if (ads) drawAds();
   if (md) { $('mdTitle').textContent = 'MD 데일리 › ' + MD_VIEWS[v]; $('mdFrame').setAttribute('src', MD_URL + '#' + v.slice(3).replace('-', '/')); }
   if (inf) {
     var sub = v.slice(4), fr = $('infFrame');
@@ -2040,8 +2055,6 @@ $('mdInv').addEventListener('click', function (e) {
   toast('MD 메뉴 맨 아래 "재고관리"를 누르면 새 창으로 열려요');
 });
 showView();
-
-load();
 
 /* ===== 메뉴 검색 · 메뉴 접기 ===== */
 (function () {
