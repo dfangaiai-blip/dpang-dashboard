@@ -1924,19 +1924,22 @@ var VIEWS = { progress: '서포터즈 진행현황', messages: '서포터즈 안
 /* ---------- 비밀번호 한 번으로 광고 · MD 열기 ----------
    비밀번호 확인은 각 파트가 해요(광고는 서버, MD는 MD 사이트). 여기에는 비밀번호도 실적도 적어 두지 않고, 넣은 비밀번호는 화면이 열려 있는 동안만 기억해요. */
 var ADS_URL = 'https://dfang-ads.pages.dev/', MD_ORIGIN = 'https://dfang-md-daily.pages.dev';
-var PASS = '', ADS = { frame: null, busy: false, msg: '' }, MDG = { linked: false, need: false, msg: '' };
+/* 광고는 비밀번호 없이 보기로 했어요(토리 결정). 광고 서버가 ADS_OPEN 요청을 받아 주면 바로 열리고, 아직이면 비밀번호 칸이 나와요. ADS_OPEN은 비밀번호가 아니라 "공개 화면 주세요"라는 약속된 말이에요. */
+var ADS_OPEN = 'dfang-open';
+var PASS = '', ADS = { frame: null, busy: false, msg: '', open: true }, MDG = { linked: false, need: false, msg: '' };
 function gateFor(v) { return v === 'ads' ? !ADS.frame : !!MD_VIEWS[v] && MDG.need; }
 function drawGate() {
   var ads = CUR_VIEW === 'ads', wait = ads && ADS.busy;
   $('gateBtn').disabled = $('gateIn').disabled = wait;
+  $('gateIn').required = !(ads && ADS.open); /* 연결만 실패했으면 "열기"만 눌러도 다시 시도해요 */
   $('gateMsg').classList.toggle('wait', wait);
   $('gateMsg').textContent = wait ? '광고 대시보드를 불러오는 중이에요. 10초쯤 걸릴 수 있어요.' : (ads ? ADS : MDG).msg;
   $('gateTxt').textContent = MDG.linked ? '비밀번호를 한 번만 넣으면 광고와 MD가 함께 열려요.' : '비밀번호를 넣으면 이 화면에서 바로 열려요.';
   $('gateAlt').href = ads ? ADS_URL : MD_URL;
 }
 function openAds() {
-  if (ADS.busy || !PASS) return;
-  var pass = PASS, bad = false;
+  if (ADS.busy || !(ADS.open || PASS)) return;
+  var pass = ADS.open ? ADS_OPEN : PASS, bad = false;
   ADS.busy = true; ADS.msg = '';
   /* 광고 서버 주소는 광고 사이트에서 그때그때 읽어서, 마케터가 서버를 새로 배포해도 따라가요. */
   fetch(ADS_URL, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' }).then(function (r) { if (!r.ok) throw Error(); return r.text(); }).then(function (t) {
@@ -1945,23 +1948,25 @@ function openAds() {
   }).then(function (r) { if (!r.ok) throw Error(); return r.json(); }).then(function (d) {
     if (!d.html) { bad = true; throw Error(); }
     if (typeof d.html !== 'string' || !/^<!doctype html>/i.test(d.html)) throw Error();
-    if (PASS !== pass) return;
+    if (!ADS.open && PASS !== pass) return;
     var f = document.createElement('iframe'); f.title = '통합 광고 대시보드';
     f.setAttribute('sandbox', 'allow-scripts'); f.srcdoc = d.html;
     $('adsBox').textContent = ''; $('adsBox').appendChild(f); ADS.frame = f;
   }).catch(function () {
+    if (bad && ADS.open) { ADS.open = false; ADS.again = !!PASS; return; } /* 서버가 아직 비밀번호를 받는 중 */
     ADS.msg = bad ? '비밀번호가 맞지 않아요.' : '광고 대시보드에 연결하지 못했어요. 잠시 뒤 다시 눌러 주세요.';
-  }).then(function () { ADS.busy = false; if (CUR_VIEW === 'ads') { showView(); if (!ADS.frame) $('gateIn').focus(); } });
+  }).then(function () { ADS.busy = false; if (ADS.again) { ADS.again = false; openAds(); return; } if (CUR_VIEW === 'ads') { showView(); if (!ADS.frame) $('gateIn').focus(); } });
 }
 function closeAds() { $('adsBox').textContent = ''; ADS.frame = null; }
 function sendMd() { MDG.need = false; MDG.msg = ''; $('mdFrame').contentWindow.postMessage({ dfangPass: PASS }, MD_ORIGIN); }
 $('gateForm').addEventListener('submit', function (e) {
-  e.preventDefault(); PASS = $('gateIn').value; $('gateIn').value = ''; if (!PASS) return;
+  e.preventDefault(); PASS = $('gateIn').value; $('gateIn').value = '';
   if (CUR_VIEW === 'ads') { openAds(); drawGate(); } else { sendMd(); showView(); }
 });
 $('adsReload').addEventListener('click', function () { closeAds(); openAds(); showView(); });
 window.addEventListener('message', function (e) {
-  if (ADS.frame && e.source === ADS.frame.contentWindow && e.data === 'dfExit') { /* 광고 화면의 나가기: 둘 다 잠가요 */
+  if (ADS.frame && e.source === ADS.frame.contentWindow && e.data === 'dfExit') {
+    if (ADS.open) return; /* 비밀번호 없이 열린 화면은 잠글 것이 없어요 */ /* 광고 화면의 나가기: 둘 다 잠가요 */
     PASS = ''; ADS.msg = ''; closeAds(); $('mdFrame').setAttribute('src', 'about:blank'); showView(); return;
   }
   if (e.origin !== MD_ORIGIN || e.source !== $('mdFrame').contentWindow || !e.data) return;
