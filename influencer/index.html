@@ -235,7 +235,6 @@ body.embed .crumb{display:none}
           <li><button type="button" data-go="list">인플루언서 목록 <small id="nAll"></small></button></li></ul></div>
     <div class="grp"><div class="gh"><span class="gi" style="background:#4f7fe9"><svg class="ico"><use href="#i-gift"/></svg></span>협찬 관리</div>
       <ul><li><button type="button" data-go="deals">협찬 진행·완료 <small id="nDeal"></small></button></li>
-          <li><button type="button" data-go="pitch">제안·회신 대기 <small id="nPitch"></small></button></li>
           <li><a href="https://dfangcustomsimulator024.netlify.app/" target="_blank" rel="noopener">커스텀매트 금액 계산기 <svg class="ico" style="width:13px"><use href="#i-ext"/></svg></a></li></ul></div>
     <div class="grp"><div class="gh"><span class="gi" style="background:#8d70cf"><svg class="ico"><use href="#i-db"/></svg></span>데이터</div>
       <ul><li><button type="button" id="sAdd">인플루언서 추가</button></li>
@@ -371,12 +370,14 @@ body.embed .crumb{display:none}
 {
 const ST=[{k:'미제안',c:'var(--s0)'},{k:'제안함',c:'var(--s1)'},{k:'답변옴',c:'var(--s2)'},{k:'협찬 진행',c:'var(--s3)'},{k:'콘텐츠 업로드',c:'var(--s4)'},{k:'거절·무응답',c:'var(--s5)'}];
 const PL=['인스타그램','유튜브','브랜드커넥트','공구','기타'];
-const VIEWS={overview:['섭외 현황','대시보드 개요'],list:['섭외 현황','인플루언서 목록'],deals:['협찬 관리','협찬 진행·완료'],pitch:['협찬 관리','제안·회신 대기']};
+const VIEWS={overview:['섭외 현황','대시보드 개요'],list:['섭외 현황','인플루언서 목록'],deals:['협찬 관리','협찬 진행·완료']};
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const stIdx=k=>Math.max(0,ST.findIndex(s=>s.k===k));
 const isWin=x=>x.status==='협찬 진행'||x.status==='콘텐츠 업로드';
 const isPitch=x=>x.status==='제안함'||x.status==='답변옴';
+const WAIT='회신 대기'; /* 제안함+답변옴을 한 번에 보는 필터 */
+const hasSt=(x,s)=>!s||(s===WAIT?isPitch(x):x.status===s);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fmtN=n=>!n?'':n>=10000?(Math.round(n/1000)/10)+'만':n.toLocaleString('ko-KR');
 const won=n=>n?(n>=10000?(Math.round(n/1000)/10).toLocaleString('ko-KR')+'만원':n.toLocaleString('ko-KR')+'원'):'0원';
@@ -427,7 +428,7 @@ async function remove(id){
   catch(e){toast('삭제하지 못했어요: '+why(e));return false}finally{busy--;render()}}
 async function upload(list){let a=0,u=0;busy++;try{for(let i=0;i<list.length;i+=500){const d=await post('infImport',{items:list.slice(i,i+500).map(x=>({...x,updatedAt:x.updated?kst(x.updated):''}))});a+=d.added;u+=d.updated}ver++}finally{busy--}return{added:a,updated:u}}
 
-function go(v,opts){view=VIEWS[v]?v:'overview';if(opts){Object.assign(f,{plat:'',status:'',q:'',month:''},opts);syncF()}limit=60;
+function go(v,opts){if(v==='pitch'){v='list';opts={status:WAIT}}view=VIEWS[v]?v:'overview';if(opts){Object.assign(f,{plat:'',status:'',q:'',month:''},opts);syncF()}limit=60;
   if(location.hash.slice(1)!==view)history.replaceState(null,'','#'+view);
   document.body.classList.remove('open');render();scrollTo({top:0});
   if(window.self!==window.top)try{parent.postMessage({infView:view},'*')}catch(e){}}
@@ -437,7 +438,7 @@ function syncF(){$('fMonth').value=f.month;$('fPlat').value=f.plat;$('fStatus').
 
 function listRows(){
   const q=f.q.trim().toLowerCase();
-  let r=all().filter(x=>(view!=='deals'||isWin(x))&&(view!=='pitch'||isPitch(x))&&(!f.plat||x.platform===f.plat)&&(!f.status||x.status===f.status)&&(!f.month||monthOf(x)===f.month)
+  let r=all().filter(x=>(view!=='deals'||isWin(x))&&(!f.plat||x.platform===f.plat)&&hasSt(x,f.status)&&(!f.month||monthOf(x)===f.month)
     &&(!q||[x.name,x.handle,x.memo,x.category,x.contact,x.product].join(' ').toLowerCase().includes(q)));
   const k=f.sort,d=f.dir;
   r.sort((a,b)=>{let A=a[k],B=b[k];if(k==='status'){A=stIdx(A);B=stIdx(B)}if(['followers','amount','updated'].includes(k)){A=+A||0;B=+B||0}A=A??'';B=B??'';
@@ -455,12 +456,11 @@ function render(){
   const [sec,cur]=VIEWS[view];$('cSec').textContent=sec;$('cCur').textContent=cur;
   document.querySelectorAll('#side [data-go]').forEach(b=>b.classList.toggle('cur',b.dataset.go===view));
   $('p-overview').hidden=view!=='overview';$('p-list').hidden=view==='overview';
-  $('nAll').textContent=n;$('nDeal').textContent=win.length;$('nPitch').textContent=pitch.length;
+  $('nAll').textContent=n;$('nDeal').textContent=win.length;
   const last=Math.max(0,...B.map(x=>+x.updated||0));$('latest').textContent=last?ago(last):'–';
   const T={overview:[n?`인플 ${n}명 중 ${win.length}명 협찬 성사`:'인플루언서 섭외 현황','인스타·유튜브·브랜드커넥트·공구 인플루언서를 진행 단계별로 관리합니다.'],
-    list:[f.month?mLabel(f.month)+' 인플루언서':'인플루언서 목록','검색·필터로 찾고, 진행 단계와 정보를 바로 고칩니다.'],
-    deals:[`협찬 ${win.length}명 · ${won(amt)}`,'협찬 금액 칸에 바로 적으면 저장됩니다. 금액은 커스텀매트 계산기 기준으로 넣어 주세요.'],
-    pitch:[`회신 대기 ${pitch.length}명`,'제안을 보냈거나 답변이 온 인플루언서입니다. 답이 오면 단계를 바꿔 주세요.']}[view];
+    list:f.status===WAIT?[`회신 대기 ${pitch.length}명`,'제안을 보냈거나 답변이 온 인플루언서입니다. 답이 오면 단계를 바꿔 주세요.']:[f.month?mLabel(f.month)+' 인플루언서':'인플루언서 목록','검색·필터로 찾고, 진행 단계와 정보를 바로 고칩니다.'],
+    deals:[`협찬 ${win.length}명 · ${won(amt)}`,'협찬 금액 칸에 바로 적으면 저장됩니다. 금액은 커스텀매트 계산기 기준으로 넣어 주세요.']}[view];
   $('title').textContent=T[0];$('subtitle').textContent=T[1];
 
   if(view==='overview'){
@@ -482,9 +482,9 @@ function render(){
     return;
   }
   $('lTitle').textContent=VIEWS[view][1];
-  const base=all().filter(x=>(view!=='deals'||isWin(x))&&(view!=='pitch'||isPitch(x))&&(!f.plat||x.platform===f.plat));
-  const stList=view==='deals'?ST.slice(3,5):view==='pitch'?ST.slice(1,3):ST;
-  $('chips').innerHTML=`<button type="button" class="chip" data-chip="" aria-pressed="${!f.status}">전체<small>${base.length}</small></button>`+stList.map(s=>`<button type="button" class="chip" data-chip="${s.k}" aria-pressed="${f.status===s.k}">${s.k}<small>${base.filter(x=>x.status===s.k).length}</small></button>`).join('');
+  const base=all().filter(x=>(view!=='deals'||isWin(x))&&(!f.plat||x.platform===f.plat));
+  const stList=view==='deals'?ST.slice(3,5):ST;
+  $('chips').innerHTML=`<button type="button" class="chip" data-chip="" aria-pressed="${!f.status}">전체<small>${base.length}</small></button>`+(view==='deals'?'':`<button type="button" class="chip" data-chip="${WAIT}" aria-pressed="${f.status===WAIT}" title="제안함 + 답변옴">${WAIT}<small>${base.filter(isPitch).length}</small></button>`)+stList.map(s=>`<button type="button" class="chip" data-chip="${s.k}" aria-pressed="${f.status===s.k}">${s.k}<small>${base.filter(x=>x.status===s.k).length}</small></button>`).join('');
   const r=listRows();
   $('lCount').textContent=`${r.length}명`+(view==='deals'?` · 금액 합계 ${won(r.reduce((a,x)=>a+(+x.amount||0),0))}`:'');
   document.querySelectorAll('#tbl th[data-k]').forEach(th=>{if(th.dataset.k===f.sort)th.setAttribute('aria-sort',f.dir>0?'ascending':'descending');else th.removeAttribute('aria-sort')});
@@ -505,7 +505,7 @@ function render(){
 
 $('fMonth').addEventListener('change',e=>{f.month=e.target.value;render()});
 $('fPlat').innerHTML='<option value="">모든 채널</option>'+PL.map(p=>`<option>${p}</option>`).join('');
-$('fStatus').innerHTML='<option value="">모든 단계</option>'+ST.map(s=>`<option>${s.k}</option>`).join('');
+$('fStatus').innerHTML=`<option value="">모든 단계</option><option value="${WAIT}">회신 대기 (제안함+답변옴)</option>`+ST.map(s=>`<option>${s.k}</option>`).join('');
 $('iPlat').innerHTML+=PL.map(p=>`<option>${p}</option>`).join('');
 $('fPlatform').innerHTML=PL.map(p=>`<option>${p}</option>`).join('');
 $('fSt').innerHTML=ST.map(s=>`<option>${s.k}</option>`).join('');
@@ -629,7 +629,7 @@ $('loginF').addEventListener('submit',async e=>{e.preventDefault();const a={code
       ver++;try{const d=await post('infList');if(d.items.length){rows=d.items.map(norm);render()}}catch(x){}
       loginEnd(true)}}
   catch(x){$('lgErr').textContent='인터넷 연결을 확인해 주세요.'}$('lgOk').disabled=false});
-view=VIEWS[location.hash.slice(1)]?location.hash.slice(1):'overview';syncF();
+view=VIEWS[location.hash.slice(1)]?location.hash.slice(1):'overview';if(location.hash==='#pitch'){view='list';f.status=WAIT}syncF();
 rows=(lsGet()||SEED).map(x=>norm({...x}));setSync('팀 시트에 연결하는 중');render();pull();
 const idle=()=>!document.hidden&&innerWidth>0&&!document.querySelector('dialog[open]')&&document.activeElement?.tagName!=='SELECT'&&!document.activeElement?.classList.contains('amt');
 setInterval(()=>{if(idle())pull()},30000);
