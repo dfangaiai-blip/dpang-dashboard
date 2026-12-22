@@ -1845,7 +1845,7 @@ var MD_VIEWS = {}; document.querySelectorAll('.side-nav a[data-nav^="md-"]').for
 var VIEWS = { progress: '서포터즈 진행현황', members: '서포터즈 정보', messages: '서포터즈 안내 메세지', guide: '서포터즈 가이드라인', cost: '서포터즈 마케팅 비용', calendar: '통합 캘린더' };
 function showView() {
   var v = CUR_VIEW;
-  if (!VIEWS[v] && !INF_VIEWS[v] && !MD_VIEWS[v]) v = 'progress';
+  if (!VIEWS[v] && !INF_VIEWS[v] && !MD_VIEWS[v]) v = CUR_VIEW = window.__SNAPSHOT__ ? 'progress' : 'md-home-main'; /* 첫 화면은 홈. 공유용 저장본은 비밀번호 없이 보이는 진행현황부터 */
   var inf = !!INF_VIEWS[v], md = !!MD_VIEWS[v];
   Object.keys(VIEWS).forEach(function (k) { var el = $('v-' + k); if (el) el.hidden = k !== v; });
   $('v-inf').hidden = !inf; $('v-md').hidden = !md; document.body.classList.toggle('inf', inf || md);
