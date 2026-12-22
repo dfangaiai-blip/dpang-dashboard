@@ -424,6 +424,8 @@ button.rv-row:hover{background:#f7f8fa}.rv-row.on{background:var(--mint)}
 .rv-empty{padding:34px 19px;text-align:center;color:var(--muted);font-size:13.5px;line-height:1.8}
 .rv-empty ol{display:inline-block;text-align:left;margin:10px 0 16px;padding-left:20px}
 .rv-tb th,.rv-tb td{white-space:nowrap}.rv-tb td:first-child{white-space:normal;min-width:180px}
+.rv-range{display:inline-flex;align-items:center;gap:6px}.rv-range[hidden]{display:none}
+.rv-th{font-size:13px;font-weight:800;padding:0 19px 8px}.rv-th.bad{color:var(--red)}
 @media (max-width:1020px){.rv-g{grid-template-columns:1fr}}
 </style>
 </head>
@@ -594,7 +596,8 @@ button.rv-row:hover{background:#f7f8fa}.rv-row.on{background:var(--mint)}
   <div id="rvNotice"></div>
   <section class="card pickcard">
     <div class="cal-filters">
-      <label>기간<select class="sel" id="rvPeriod"><option value="0">전체</option><option value="30">최근 30일</option><option value="90">최근 90일</option><option value="365">최근 1년</option></select></label>
+      <label>기간<select class="sel" id="rvPeriod"><option value="0">전체</option><option value="30">최근 30일</option><option value="90">최근 90일</option><option value="365">최근 1년</option><option value="custom">직접 설정</option></select></label>
+      <span class="rv-range" id="rvRange" hidden><input type="date" class="sel" id="rvFrom" aria-label="시작일"><span>~</span><input type="date" class="sel" id="rvTo" aria-label="종료일"></span>
       <label>제품<select class="sel" id="rvProd" style="max-width:260px"></select></label>
     </div>
     <div class="cal-acts"><a class="btn" href="https://brand.naver.com/dfang" target="_blank" rel="noopener">스토어 ↗</a><a class="btn" id="rvSheet" href="#" target="_blank" rel="noopener" hidden>원본 시트</a><button type="button" class="btn pri" id="rvUp">+ 리뷰 엑셀 올리기</button><input type="file" id="rvFile" accept=".xlsx,.csv" hidden></div>
@@ -606,13 +609,15 @@ button.rv-row:hover{background:#f7f8fa}.rv-row.on{background:var(--mint)}
       <section class="card"><div class="card-h"><div><h2>별점 분포</h2><p>누르면 그 별점 리뷰만 보여요</p></div></div><div class="rv-b" id="rvStars"></div></section>
       <section class="card"><div class="card-h"><div><h2>월별 리뷰 수</h2><p>최근 12개월</p></div></div><div class="rv-b"><div class="rv-m" id="rvMonths"></div></div></section>
     </div>
-    <section class="card" style="margin-top:14px"><div class="card-h"><div><h2>자주 나오는 이야기</h2><p>리뷰에 들어간 단어로 묶었어요. 누르면 해당 리뷰만 보여요</p></div></div><div class="rv-topics" id="rvTopics"></div></section>
+    <div class="rv-g">
+      <section class="card"><div class="card-h"><div><h2>좋은 리뷰에 많은 이야기</h2><p>4~5점 리뷰에 들어간 단어로 묶었어요</p></div></div><div class="rv-topics" id="rvTopGood"></div></section>
+      <section class="card"><div class="card-h"><div><h2>아쉬운 리뷰에 많은 이야기</h2><p>1~3점 리뷰에 들어간 단어로 묶었어요</p></div></div><div class="rv-topics" id="rvTopBad"></div></section>
+    </div>
     <section class="card" style="margin-top:14px"><div class="card-h"><div><h2>제품별 정리</h2></div></div><div class="tablewrap" style="padding:0 19px 19px" id="rvProds"></div></section>
-    <section class="card" style="margin-top:14px">
-      <div class="card-h"><div><h2>리뷰 목록</h2><p id="rvCount"></p></div></div>
+    <section class="card" style="margin-top:14px" id="rvListCard">
+      <div class="card-h"><div><h2>리뷰 목록</h2><p id="rvCount"></p></div><div class="seg" id="rvMood"></div></div>
       <div class="cal-bar"><div class="cal-filters">
         <label>정렬<select class="sel" id="rvSort"><option value="new">최신순</option><option value="low">별점 낮은순</option><option value="long">긴 리뷰순</option></select></label>
-        <label><input type="checkbox" id="rvPhoto"> 사진·영상만</label>
         <label class="search"><svg class="ico" style="color:var(--faint)"><use href="#i-search"/></svg><input id="rvQ" type="search" placeholder="리뷰 내용 · 제품명"></label>
         <button type="button" class="btn" id="rvReset" hidden>조건 지우기</button>
       </div></div>
@@ -1827,7 +1832,7 @@ $('kfDel').addEventListener('click', function () {
 });
 
 /* ---------- 스마트스토어 리뷰 ---------- */
-var REV = { items: [], mode: null, url: '', star: 0, topic: '', shown: 30, inited: false, LS: 'dpangReviews' };
+var REV = { items: [], mode: null, url: '', star: 0, topic: '', mood: '', shown: 30, inited: false, LS: 'dpangReviews' };
 REV.TOPICS = [
   ['미끄럼', /미끄|미끌|슬개골|관절/], ['두께·쿠션', /두께|두꺼|두껍|얇|쿠션|푹신|폭신|도톰/], ['청소·방수', /청소|닦|방수|오줌|소변|배변|세척|물걸레/],
   ['냄새', /냄새|향이/], ['사이즈·재단', /사이즈|크기|재단|치수|맞춤|딱 맞/], ['색상·디자인', /색상|색감|컬러|디자인|예쁘|예뻐|이쁘|이뻐|인테리어/],
@@ -1835,7 +1840,8 @@ REV.TOPICS = [
   ['들뜸·벌어짐', /들뜨|들뜸|벌어|말려|밀려|밀리/], ['아이 반응', /강아지|고양이|댕댕|아이가|애기|아가|반려/], ['재구매·추천', /재구매|또 구매|또 살|추천/]
 ];
 var rvStar = function (n) { n = Math.max(0, Math.min(5, n)); return '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(n); };
-function rvClean(o) { return { id: String(o.id), date: o.date || '', score: +o.score || 0, product: String(o.product || '').trim() || '(상품명 없음)', body: String(o.body || ''), photo: !!o.photo, kind: o.kind || '' }; }
+function rvClean(o) { return { id: String(o.id), date: o.date || '', score: +o.score || 0, product: String(o.product || '').trim() || '(상품명 없음)', body: String(o.body || ''), kind: o.kind || '' }; }
+var rvMoodOf = function (r) { return !r.score ? '' : r.score >= 4 ? 'good' : 'bad'; };
 function rvLocal() { try { return JSON.parse(localStorage.getItem(REV.LS) || '[]'); } catch (e) { return []; } }
 
 window.revInit = function () { if (REV.inited) return; REV.inited = true; rvLoad(); };
@@ -1850,8 +1856,9 @@ function rvLoad() {
   });
 }
 function rvBase() {
-  var days = +$('rvPeriod').value, prod = $('rvProd').value, from = days ? ymdOf(addDays(kstToday(), -days + 1)) : '';
-  return REV.items.filter(function (r) { return (!from || r.date >= from) && (!prod || r.product === prod); });
+  var per = $('rvPeriod').value, days = +per, prod = $('rvProd').value, from = days ? ymdOf(addDays(kstToday(), -days + 1)) : '', to = '';
+  if (per === 'custom') { from = $('rvFrom').value; to = $('rvTo').value; if (from && to && from > to) { var x = from; from = to; to = x; } }
+  return REV.items.filter(function (r) { return (!from || r.date >= from) && (!to || (r.date && r.date <= to)) && (!prod || r.product === prod); });
 }
 function rvAvg(list) { var s = list.filter(function (r) { return r.score; }); return s.length ? (s.reduce(function (a, r) { return a + r.score; }, 0) / s.length).toFixed(2) : '-'; }
 function rvTopicRe() { var t = REV.TOPICS.filter(function (x) { return x[0] === REV.topic; })[0]; return t && t[1]; }
@@ -1872,11 +1879,12 @@ function rvRender() {
   $('rvProd').innerHTML = '<option value="">전체 제품</option>' + Object.keys(names).sort(function (a, b) { return names[b] - names[a]; }).map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join('');
   $('rvProd').value = names[cur] ? cur : '';
 
-  var L = rvBase(), low = L.filter(function (r) { return r.score && r.score <= 3; }).length, pic = L.filter(function (r) { return r.photo; }).length;
+  var L = rvBase(), low = L.filter(function (r) { return r.score && r.score <= 3; }).length, good = L.filter(function (r) { return r.score >= 4; }).length;
   var pct = function (n) { return L.length ? Math.round(n / L.length * 100) + '%' : '0%'; };
   var last = L.reduce(function (a, r) { return r.date > a ? r.date : a; }, '');
   $('rvKpis').innerHTML = kpi('리뷰', L.length.toLocaleString('ko-KR'), '개', last ? '가장 최근 ' + last : '', 'inbox', 'hl') + kpi('평균 별점', rvAvg(L), '/ 5', '별점이 있는 리뷰 기준', 'star') +
-    kpi('3점 이하', low, '개', '전체의 ' + pct(low), 'alert', low ? 'warn' : '') + kpi('사진·영상 리뷰', pic, '개', '전체의 ' + pct(pic), 'image');
+    kpi('좋은 리뷰', good, '개', '4~5점 · 전체의 ' + pct(good), 'check') +
+    kpi('아쉬운 리뷰', low, '개', '1~3점 · 전체의 ' + pct(low), 'alert', low ? 'warn' : '');
 
   $('rvStars').innerHTML = [5, 4, 3, 2, 1].map(function (n) {
     var c = L.filter(function (r) { return r.score === n; }).length;
@@ -1888,8 +1896,12 @@ function rvRender() {
   var mx = Math.max.apply(null, ms.map(function (m) { return m[1]; }).concat(1));
   $('rvMonths').innerHTML = ms.map(function (m) { return '<div><b>' + (m[1] || '') + '</b><i style="height:' + Math.round(m[1] / mx * 120) + 'px"></i>' + m[0] + '월</div>'; }).join('');
 
-  var tp = REV.TOPICS.map(function (x) { var hit = L.filter(function (r) { return x[1].test(r.body); }); return [x[0], hit.length, rvAvg(hit)]; }).filter(function (x) { return x[1] || x[0] === REV.topic; }).sort(function (a, b) { return b[1] - a[1]; });
-  $('rvTopics').innerHTML = tp.length ? tp.map(function (x) { return '<button type="button" class="cchip' + (REV.topic === x[0] ? ' on' : '') + '" style="--c:var(--nv)" data-topic="' + esc(x[0]) + '" aria-pressed="' + (REV.topic === x[0]) + '">' + esc(x[0]) + '<b>' + x[1] + '</b> · 평균 ' + x[2] + '점</button>'; }).join('') : '<span class="cal-count">묶을 만한 단어가 아직 없어요</span>';
+  var topics = function (id, mood) {
+    var G = L.filter(function (r) { return rvMoodOf(r) === mood; });
+    var tp = REV.TOPICS.map(function (x) { return [x[0], G.filter(function (r) { return x[1].test(r.body); }).length]; }).filter(function (x) { return x[1]; }).sort(function (a, b) { return b[1] - a[1]; });
+    $(id).innerHTML = tp.map(function (x) { var on = REV.topic === x[0] && REV.mood === mood; return '<button type="button" class="cchip' + (on ? ' on' : '') + '" style="--c:var(--' + (mood === 'good' ? 'nv' : 'red') + ')" data-topic="' + esc(x[0]) + '" data-tm="' + mood + '" aria-pressed="' + on + '">' + esc(x[0]) + '<b>' + x[1] + '</b></button>'; }).join('') || '<span class="cal-count">묶을 만한 단어가 없어요</span>';
+  };
+  topics('rvTopGood', 'good'); topics('rvTopBad', 'bad');
 
   var by = {}; L.forEach(function (r) { (by[r.product] = by[r.product] || []).push(r); });
   $('rvProds').innerHTML = '<table class="clist rv-tb"><thead><tr><th>제품</th><th>리뷰</th><th>평균 별점</th><th>3점 이하</th><th>많이 나온 이야기</th></tr></thead><tbody>' +
@@ -1901,30 +1913,39 @@ function rvRender() {
 }
 function rvListRender(L) {
   L = L || rvBase();
-  var q = $('rvQ').value.trim().toLowerCase(), re = rvTopicRe(), photo = $('rvPhoto').checked, sort = $('rvSort').value;
+  var q = $('rvQ').value.trim().toLowerCase(), re = rvTopicRe(), sort = $('rvSort').value;
+  var cnt = function (m) { return L.filter(function (r) { return !m || rvMoodOf(r) === m; }).length; };
+  $('rvMood').innerHTML = [['', '전체'], ['good', '좋은 리뷰'], ['bad', '아쉬운 리뷰']].map(function (m) { return '<button type="button" class="' + (REV.mood === m[0] ? 'on' : '') + '" data-mood="' + m[0] + '" aria-pressed="' + (REV.mood === m[0]) + '">' + m[1] + ' ' + cnt(m[0]) + '</button>'; }).join('');
   var list = L.filter(function (r) {
-    return (!REV.star || r.score === REV.star) && (!re || re.test(r.body)) && (!photo || r.photo) && (!q || (r.body + ' ' + r.product).toLowerCase().indexOf(q) >= 0);
+    return (!REV.mood || rvMoodOf(r) === REV.mood) && (!REV.star || r.score === REV.star) && (!re || re.test(r.body)) && (!q || (r.body + ' ' + r.product).toLowerCase().indexOf(q) >= 0);
   }).sort(function (a, b) {
     var byDate = b.date.localeCompare(a.date);
     return sort === 'low' ? (a.score || 9) - (b.score || 9) || byDate : sort === 'long' ? b.body.length - a.body.length : byDate;
   });
-  $('rvCount').textContent = [REV.star ? REV.star + '점' : '', REV.topic, q ? '"' + q + '"' : '', list.length + '개'].filter(String).join(' · ');
-  $('rvReset').hidden = !(REV.star || REV.topic || q || photo);
+  $('rvCount').textContent = [REV.mood === 'good' ? '좋은 리뷰(4~5점)' : REV.mood === 'bad' ? '아쉬운 리뷰(1~3점)' : '', REV.star ? REV.star + '점' : '', REV.topic, q ? '"' + q + '"' : '', list.length + '개'].filter(String).join(' · ');
+  $('rvReset').hidden = !(REV.mood || REV.star || REV.topic || q);
   $('rvList').innerHTML = list.slice(0, REV.shown).map(function (r) {
-    return '<li><div class="h"><span class="rv-st' + (r.score && r.score <= 3 ? ' low' : '') + '" aria-label="별점 ' + r.score + '점">' + rvStar(r.score) + '</span><span class="p">' + esc(r.product) + '</span><span>' + esc(r.date) + '</span>' + (r.photo ? '<span class="rv-tag">사진·영상</span>' : '') + (r.kind ? '<span class="rv-tag">' + esc(r.kind) + '</span>' : '') + '</div><p>' + esc(r.body || '(내용 없음)') + '</p></li>';
+    return '<li><div class="h"><span class="rv-st' + (r.score && r.score <= 3 ? ' low' : '') + '" aria-label="별점 ' + r.score + '점">' + rvStar(r.score) + '</span><span class="p">' + esc(r.product) + '</span><span>' + esc(r.date) + '</span>' + (r.kind ? '<span class="rv-tag">' + esc(r.kind) + '</span>' : '') + '</div><p>' + esc(r.body || '(내용 없음)') + '</p>' + '</li>';
   }).join('') || '<li class="cal-count">조건에 맞는 리뷰가 없어요</li>';
   $('rvMore').hidden = list.length <= REV.shown;
 }
 function rvFilter(all) { REV.shown = 30; if (all) rvRender(); else rvListRender(); }
-['rvPeriod', 'rvProd'].forEach(function (id) { $(id).addEventListener('change', function () { rvFilter(true); }); });
-['rvSort', 'rvPhoto'].forEach(function (id) { $(id).addEventListener('change', function () { rvFilter(); }); });
+['rvPeriod', 'rvProd', 'rvFrom', 'rvTo'].forEach(function (id) { $(id).addEventListener('change', function () {
+  if (id === 'rvPeriod') {
+    var c = this.value === 'custom'; $('rvRange').hidden = !c;
+    if (c && !$('rvFrom').value) { var t = kstToday(); $('rvFrom').value = ymdOf(new Date(t.getFullYear(), t.getMonth(), 1)); $('rvTo').value = ymdOf(t); }
+  }
+  rvFilter(true);
+}); });
+['rvSort'].forEach(function (id) { $(id).addEventListener('change', function () { rvFilter(); }); });
 $('rvQ').addEventListener('input', function () { rvFilter(); });
 $('rvMore').addEventListener('click', function () { REV.shown += 30; rvListRender(); });
-$('rvReset').addEventListener('click', function () { REV.star = 0; REV.topic = ''; $('rvQ').value = ''; $('rvPhoto').checked = false; rvFilter(true); });
+$('rvReset').addEventListener('click', function () { REV.star = 0; REV.topic = ''; REV.mood = ''; $('rvQ').value = ''; rvFilter(true); });
 $('v-reviews').addEventListener('click', function (e) {
-  var b = e.target.closest('[data-star],[data-topic],[data-prod]'); if (!b) return;
-  if (b.dataset.star) REV.star = REV.star === +b.dataset.star ? 0 : +b.dataset.star;
-  else if (b.dataset.topic) REV.topic = REV.topic === b.dataset.topic ? '' : b.dataset.topic;
+  var b = e.target.closest('[data-mood],[data-star],[data-topic],[data-prod]'); if (!b) return;
+  if (b.dataset.mood != null) { REV.mood = b.dataset.mood; REV.star = 0; }
+  else if (b.dataset.star) { REV.star = REV.star === +b.dataset.star ? 0 : +b.dataset.star; REV.mood = ''; }
+  else if (b.dataset.topic) { var on = REV.topic === b.dataset.topic && REV.mood === b.dataset.tm; REV.topic = on ? '' : b.dataset.topic; REV.mood = on ? '' : b.dataset.tm; REV.star = 0; }
   else $('rvProd').value = $('rvProd').value === b.dataset.prod ? '' : b.dataset.prod;
   rvFilter(true);
 });
@@ -1998,10 +2019,10 @@ function rvParse(rows) {
     var cBody = find(H, [/^(리뷰|구매평)?(상세)?내용$/, /(리뷰|구매평|후기).*내용/, /내용/], no), cScore = find(H, [/평점|별점/], /평균/);
     if (cBody < 0 || cScore < 0) continue;
     var cId = find(H, [/^(리뷰|구매평)(글)?(번호|ID)$/i]), cDate = find(H, [/^(리뷰|구매평)?(등록|작성)(일|일시|일자)$/, /(등록|작성)일/], /답글|답변|수정/);
-    var cProd = find(H, [/^상품명$/, /상품명|제품명/]), cPhoto = find(H, [/포토|사진|영상|이미지|첨부/]), cKind = find(H, [/^리뷰(구분|유형|타입)$/]);
+    var cProd = find(H, [/^상품명$/, /상품명|제품명/]), cKind = find(H, [/^리뷰(구분|유형|타입)$/]);
     var at = function (r, i) { return i < 0 ? '' : String(r[i] == null ? '' : r[i]).trim(); }, seen = {};
     return rows.slice(h + 1).filter(function (r) { return at(r, cBody) || at(r, cScore); }).map(function (r) {
-      var o = { date: rvDate(at(r, cDate)), score: Math.round(parseFloat(at(r, cScore).replace(/[^\d.]/g, ''))) || (at(r, cScore).match(/★/g) || []).length, product: at(r, cProd), body: at(r, cBody), kind: at(r, cKind), photo: !/^(|n|no|x|-|0|없음|미첨부|false|텍스트|일반)$/i.test(at(r, cPhoto)) };
+      var o = { date: rvDate(at(r, cDate)), score: Math.round(parseFloat(at(r, cScore).replace(/[^\d.]/g, ''))) || (at(r, cScore).match(/★/g) || []).length, product: at(r, cProd), body: at(r, cBody), kind: at(r, cKind) };
       var id = at(r, cId).replace(/[^\w-]/g, '');
       o.id = id.length >= 4 ? id : rvHash([o.date, o.product, o.score, o.body].join('|'));
       return o;
