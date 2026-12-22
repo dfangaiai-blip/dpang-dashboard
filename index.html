@@ -481,7 +481,7 @@ button.rv-row:hover{background:#f7f8fa}.rv-row.on{background:var(--mint)}
     <div class="ngrp"><button type="button" class="ngrp-h"><span class="ngi"><svg class="ico"><use href="#i-inbox"/></svg></span>스마트스토어<i class="chev"></i></button>
       <ul><li><a href="#reviews" data-nav="reviews">리뷰 모아보기</a></li></ul></div>
     <div class="ngrp"><button type="button" class="ngrp-h"><span class="ngi"><svg class="ico"><use href="#i-star"/></svg></span>협업 인플루언서<i class="chev"></i></button>
-      <ul><li><a href="#inf-overview" data-nav="inf-overview">대시보드 개요</a></li><li><a href="#inf-list" data-nav="inf-list">인플루언서 목록</a></li><li><a href="#inf-deals" data-nav="inf-deals">협찬 진행·완료</a></li><li><a href="#inf-pitch" data-nav="inf-pitch">제안·회신 대기</a></li></ul></div>
+      <ul><li><a href="#inf-overview" data-nav="inf-overview">대시보드 개요</a></li><li><a href="#inf-list" data-nav="inf-list">인플루언서 목록</a></li><li><a href="#inf-deals" data-nav="inf-deals">협찬 진행·완료</a></li></ul></div>
     <div class="ngrp mdg"><a class="ngrp-h" href="#md-inventory" id="mdInv"><span class="ngi" style="background:#c26940"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9Z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9M7.5 5.2l9 4.6"/></svg></span>재고관리<svg class="mdx" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.2 10.8 11 5M6.5 5H11v4.5"/></svg></a></div>
     <div class="ngrp mdg"><a class="ngrp-h" id="calcLink" href="https://dfangcustomsimulator024.netlify.app/" target="_blank" rel="noopener"><span class="ngi" style="background:#c26940"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg></span>커스텀매트 금액 계산기<svg class="mdx" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.2 10.8 11 5M6.5 5H11v4.5"/></svg></a></div>
   </nav>
@@ -1916,7 +1916,7 @@ $('saveBtn').addEventListener('click', saveSnapshot);
 /* ---------- 왼쪽 메뉴 ---------- */
 var CUR_VIEW = (function () { try { return (location.hash || '').slice(1); } catch (e) { return ''; } })();
 var INF_URL = 'influencer/index.html';
-var INF_VIEWS = { 'inf-overview': '인플루언서 개요', 'inf-list': '인플루언서 목록', 'inf-deals': '협찬 진행·완료', 'inf-pitch': '제안·회신 대기' };
+var INF_VIEWS = { 'inf-overview': '인플루언서 개요', 'inf-list': '인플루언서 목록', 'inf-deals': '협찬 진행·완료' };
 /* MD 파트가 만든 대시보드. 비밀번호와 데이터는 그 사이트에만 있고 여기에는 주소와 메뉴 이름만 둬요. */
 var MD_URL = 'https://dfang-md-daily.pages.dev/';
 var MD_VIEWS = {}; document.querySelectorAll('.side-nav a[data-nav^="md-"]').forEach(function (a) { MD_VIEWS[a.dataset.nav] = a.textContent.trim(); });
@@ -1972,6 +1972,7 @@ window.addEventListener('message', function (e) {
 function showView() {
   var v = CUR_VIEW, toMembers = v === 'members'; /* 서포터즈 정보는 진행현황 화면 아래로 합침 */
   if (toMembers) v = CUR_VIEW = 'progress';
+  if (v === 'inf-pitch') { v = CUR_VIEW = 'inf-list'; setHash(v); } /* 목록에 합친 옛 메뉴 주소 */
   if (!known(v)) v = CUR_VIEW = window.__SNAPSHOT__ ? 'progress' : 'md-home-main'; /* 첫 화면은 홈. 공유용 저장본은 비밀번호 없이 보이는 진행현황부터 */
   var inf = !!INF_VIEWS[v], md = !!MD_VIEWS[v], ads = v === 'ads';
   if (ads && !ADS.frame && !ADS.msg) openAds();
@@ -2041,7 +2042,7 @@ load();
 (function () {
   var form = document.getElementById('mSearch'), inp = document.getElementById('mSearchIn'), box = document.getElementById('mSearchRes');
   if (!form) return;
-  var KW = { ads: '광고비 예산 소재 네이버 메타 meta roas', progress: '미션 제출 서포터즈정보 멤버 연락처 반려견 인스타 블로그 제품', messages: '안내 공지 문자', guide: '가이드 가이드라인 커스텀매트 러그매트', cost: '비용 예산 금액', 'inf-overview': '인플루언서 개요', 'inf-list': '인플루언서 목록', 'inf-deals': '협찬', 'inf-pitch': '제안 회신' };
+  var KW = { ads: '광고비 예산 소재 네이버 메타 meta roas', progress: '미션 제출 서포터즈정보 멤버 연락처 반려견 인스타 블로그 제품', messages: '안내 공지 문자', guide: '가이드 가이드라인 커스텀매트 러그매트', cost: '비용 예산 금액', 'inf-overview': '인플루언서 개요', 'inf-list': '인플루언서 목록 제안 회신 대기 답변', 'inf-deals': '협찬' };
   var items = [].slice.call(document.querySelectorAll('.side-nav a[data-nav],#mdInv,#calcLink')).map(function (a) {
     var g = a.closest('.ngrp').querySelector('.ngrp-h').textContent.trim();
     return { a: a, name: a.textContent.trim(), grp: g, key: (a.textContent + ' ' + g + ' ' + (/^md-/.test(a.getAttribute('data-nav')) ? 'md 데일리 엠디 ' : a.dataset.nav ? '' : a.id === 'calcLink' ? '견적 가격' : '재고 엠디') + (KW[a.getAttribute('data-nav')] || '')).toLowerCase().replace(/\s/g, '') };
