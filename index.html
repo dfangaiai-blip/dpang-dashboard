@@ -254,6 +254,18 @@ body.inf main.wrap{padding:0;max-width:none}
 .ext-acts{display:flex;gap:8px}@media (max-width:980px){.ext-bar #mdRaw{display:none}}
 @media (max-width:980px){.ext-view iframe{height:calc(100vh - 104px)}}
 @media (max-width:640px){.ext-bar span span{display:none}}
+/* ===== 비밀번호 한 번으로 열기 (광고 · MD) ===== */
+#adsBox iframe{background:#fff}
+.gate{display:grid;place-items:center;min-height:calc(100vh - var(--head));padding:24px 18px}.gate[hidden]{display:none}
+.gate form{width:min(390px,100%);background:#fff;border:1px solid var(--line);border-top:3px solid var(--nv);border-radius:16px;padding:30px 28px 24px}
+.gate h2{font-size:20px;margin:0 0 6px}.gate p{margin:0 0 20px;font-size:13.5px;line-height:1.6;color:var(--muted)}
+.gate label{display:block;font-size:13px;font-weight:700}
+.gate input{display:block;width:100%;margin-top:8px;padding:12px 13px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px}
+.gate input:focus{outline:2px solid var(--nv);outline-offset:1px}
+.gate form button{width:100%;margin-top:12px;padding:13px;border:0;border-radius:10px;background:#c2410c;color:#fff;font:inherit;font-weight:800;cursor:pointer}
+.gate form button:disabled{opacity:.6;cursor:default}
+.gate output{display:block;min-height:20px;margin-top:12px;font-size:13px;color:var(--red)}.gate output.wait{color:var(--muted)}
+.gate a{font-size:12.5px;color:var(--muted)}
 /* ===== SNS 통합 캘린더 ===== */
 #loginBg{z-index:110}.toast{z-index:120!important}
 .cal .card-h{padding-bottom:6px}
@@ -497,7 +509,7 @@ button.rv-row:hover{background:#f7f8fa}.rv-row.on{background:var(--mint)}
     <div class="ngrp mdg"><a class="ngrp-h" href="#md-promo-board"><span class="ngi" style="background:#f26b2d"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M17 9a3.5 3.5 0 0 1 0 6"/></svg></span>프로모션</a>
       <ul><li><a href="#md-promo-board" data-nav="md-promo-board">프로모션 제안</a></li><li><a href="#md-promo-result" data-nav="md-promo-result">프로모션 결과</a></li><li><a href="#md-promo-live" data-nav="md-promo-live">라이브 제안·결과</a></li></ul></div>
     <div class="ngrp"><button type="button" class="ngrp-h"><span class="ngi"><svg class="ico"><use href="#i-flag"/></svg></span>광고<i class="chev"></i></button>
-      <ul><li><a href="https://dfang-ads.pages.dev/" target="_blank" rel="noopener">통합 광고 대시보드 ↗</a></li></ul></div>
+      <ul><li><a href="#ads" data-nav="ads">통합 광고 대시보드</a></li></ul></div>
     <div class="ngrp"><button type="button" class="ngrp-h"><span class="ngi"><svg class="ico"><use href="#i-cal"/></svg></span>캘린더<i class="chev"></i></button>
       <ul><li><a href="#calendar" data-nav="calendar">통합 캘린더</a></li></ul></div>
     <div class="ngrp"><button type="button" class="ngrp-h"><span class="ngi"><svg class="ico"><use href="#i-users"/></svg></span>서포터즈<i class="chev"></i></button>
@@ -664,7 +676,9 @@ button.rv-row:hover{background:#f7f8fa}.rv-row.on{background:var(--mint)}
   </div>
 </div>
 <div class="view inf-view" id="v-inf" hidden><iframe id="infFrame" title="인플루언서 관리" loading="eager"></iframe></div>
-<div class="view inf-view ext-view" id="v-md" hidden><div class="ext-bar"><span><b id="mdTitle">MD 데일리</b><span>비밀번호는 페이지를 새로 열 때마다 한 번 넣어요</span></span><div class="ext-acts"><button type="button" class="btn" id="mdRaw">원래 화면 보기</button><a class="btn" href="https://dfang-md-daily.pages.dev/" target="_blank" rel="noopener">새 창으로 열기 ↗</a></div></div><div class="ext-clip"><iframe id="mdFrame" title="MD 데일리"></iframe></div></div>
+<div class="view inf-view ext-view" id="v-md" hidden><div class="ext-bar"><span><b id="mdTitle">MD 데일리</b></span><div class="ext-acts"><button type="button" class="btn" id="mdRaw">원래 화면 보기</button><a class="btn" href="https://dfang-md-daily.pages.dev/" target="_blank" rel="noopener">새 창으로 열기 ↗</a></div></div><div class="ext-clip"><iframe id="mdFrame" title="MD 데일리"></iframe></div></div>
+<div class="view inf-view ext-view raw" id="v-ads" hidden><div class="ext-bar"><span><b>통합 광고 대시보드</b></span><div class="ext-acts"><button type="button" class="btn" id="adsReload">최신으로 다시 불러오기</button><a class="btn" href="https://dfang-ads.pages.dev/" target="_blank" rel="noopener">새 창으로 열기 ↗</a></div></div><div class="ext-clip" id="adsBox"></div></div>
+<div class="view gate" id="v-gate" hidden><form id="gateForm"><h2>대시보드 열기</h2><p id="gateTxt"></p><label>공유 비밀번호<input type="password" id="gateIn" autocomplete="current-password" maxlength="96" required></label><button id="gateBtn">열기</button><output id="gateMsg" aria-live="polite"></output><a id="gateAlt" target="_blank" rel="noopener">안 열리면 원래 사이트로 열기 ↗</a></form></div>
 <div class="view" id="v-calendar" hidden>
   <div class="crumb">운영 데스크 › 캘린더 › <b>통합 캘린더</b></div>
   <section class="hero">
@@ -2191,6 +2205,7 @@ function saveSnapshot() {
     ['refreshBtn', 'editBtn', 'saveBtn'].forEach(function (id) { var n = root.querySelector('#' + id); if (n) n.hidden = true; });
     var fr = root.querySelector('#infFrame'); if (fr) fr.removeAttribute('src');
     root.querySelectorAll('.ext-view iframe').forEach(function (n) { n.removeAttribute('src'); });
+    root.querySelector('#adsBox').textContent = ''; /* 광고 실적은 공유 파일에 절대 넣지 않아요 */
     var ct = root.querySelector('#connText'); if (ct) ct.textContent = '저장본 · ' + fmtTime(now.toISOString()) + ' 기준';
     var safe = function (o) { return JSON.stringify(o).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029'); };
     var inj = document.createElement('script');
@@ -2216,13 +2231,64 @@ var INF_VIEWS = { 'inf-overview': '인플루언서 개요', 'inf-list': '인플�
 var MD_URL = 'https://dfang-md-daily.pages.dev/';
 var MD_VIEWS = {}; document.querySelectorAll('.side-nav a[data-nav^="md-"]').forEach(function (a) { MD_VIEWS[a.dataset.nav] = a.textContent.trim(); });
 var VIEWS = { progress: '서포터즈 진행현황', messages: '서포터즈 안내 메세지', guide: '서포터즈 가이드라인', cost: '서포터즈 마케팅 비용', calendar: '통합 캘린더', reviews: '스마트스토어 리뷰' };
+/* ---------- 비밀번호 한 번으로 광고 · MD 열기 ----------
+   비밀번호 확인은 각 파트가 해요(광고는 서버, MD는 MD 사이트). 여기에는 비밀번호도 실적도 적어 두지 않고, 넣은 비밀번호는 화면이 열려 있는 동안만 기억해요. */
+var ADS_URL = 'https://dfang-ads.pages.dev/', MD_ORIGIN = 'https://dfang-md-daily.pages.dev';
+var PASS = '', ADS = { frame: null, busy: false, msg: '' }, MDG = { linked: false, need: false, msg: '' };
+function gateFor(v) { return v === 'ads' ? !ADS.frame : !!MD_VIEWS[v] && MDG.need; }
+function drawGate() {
+  var ads = CUR_VIEW === 'ads', wait = ads && ADS.busy;
+  $('gateBtn').disabled = $('gateIn').disabled = wait;
+  $('gateMsg').classList.toggle('wait', wait);
+  $('gateMsg').textContent = wait ? '광고 대시보드를 불러오는 중이에요. 10초쯤 걸릴 수 있어요.' : (ads ? ADS : MDG).msg;
+  $('gateTxt').textContent = MDG.linked ? '비밀번호를 한 번만 넣으면 광고와 MD가 함께 열려요.' : '비밀번호를 넣으면 이 화면에서 바로 열려요.';
+  $('gateAlt').href = ads ? ADS_URL : MD_URL;
+}
+function openAds() {
+  if (ADS.busy || !PASS) return;
+  var pass = PASS, bad = false;
+  ADS.busy = true; ADS.msg = '';
+  /* 광고 서버 주소는 광고 사이트에서 그때그때 읽어서, 마케터가 서버를 새로 배포해도 따라가요. */
+  fetch(ADS_URL, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' }).then(function (r) { if (!r.ok) throw Error(); return r.text(); }).then(function (t) {
+    var m = t.match(/https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec/); if (!m) throw Error();
+    return fetch(m[0], { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: pass, credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(35000) });
+  }).then(function (r) { if (!r.ok) throw Error(); return r.json(); }).then(function (d) {
+    if (!d.html) { bad = true; throw Error(); }
+    if (typeof d.html !== 'string' || !/^<!doctype html>/i.test(d.html)) throw Error();
+    if (PASS !== pass) return;
+    var f = document.createElement('iframe'); f.title = '통합 광고 대시보드';
+    f.setAttribute('sandbox', 'allow-scripts'); f.srcdoc = d.html;
+    $('adsBox').textContent = ''; $('adsBox').appendChild(f); ADS.frame = f;
+  }).catch(function () {
+    ADS.msg = bad ? '비밀번호가 맞지 않아요.' : '광고 대시보드에 연결하지 못했어요. 잠시 뒤 다시 눌러 주세요.';
+  }).then(function () { ADS.busy = false; if (CUR_VIEW === 'ads') { showView(); if (!ADS.frame) $('gateIn').focus(); } });
+}
+function closeAds() { $('adsBox').textContent = ''; ADS.frame = null; }
+function sendMd() { MDG.need = false; MDG.msg = ''; $('mdFrame').contentWindow.postMessage({ dfangPass: PASS }, MD_ORIGIN); }
+$('gateForm').addEventListener('submit', function (e) {
+  e.preventDefault(); PASS = $('gateIn').value; $('gateIn').value = ''; if (!PASS) return;
+  if (CUR_VIEW === 'ads') { openAds(); drawGate(); } else { sendMd(); showView(); }
+});
+$('adsReload').addEventListener('click', function () { closeAds(); openAds(); showView(); });
+window.addEventListener('message', function (e) {
+  if (ADS.frame && e.source === ADS.frame.contentWindow && e.data === 'dfExit') { /* 광고 화면의 나가기: 둘 다 잠가요 */
+    PASS = ''; ADS.msg = ''; closeAds(); $('mdFrame').setAttribute('src', 'about:blank'); showView(); return;
+  }
+  if (e.origin !== MD_ORIGIN || e.source !== $('mdFrame').contentWindow || !e.data) return;
+  /* MD 사이트에 연결 코드가 들어가면 신호가 와요. 신호가 없으면 예전처럼 MD 화면에서 비밀번호를 넣어요. */
+  if (e.data.dfangMd === 'ready') { MDG.linked = true; if (PASS) sendMd(); else { MDG.need = true; MDG.msg = ''; if (MD_VIEWS[CUR_VIEW]) showView(); } }
+  if (e.data.dfangMd === 'fail') { MDG.need = true; MDG.msg = '비밀번호가 맞지 않아요.'; if (MD_VIEWS[CUR_VIEW]) showView(); }
+});
 function showView() {
   var v = CUR_VIEW, toMembers = v === 'members'; /* 서포터즈 정보는 진행현황 화면 아래로 합침 */
   if (toMembers) v = CUR_VIEW = 'progress';
-  if (!VIEWS[v] && !INF_VIEWS[v] && !MD_VIEWS[v]) v = CUR_VIEW = window.__SNAPSHOT__ ? 'progress' : 'md-home-main'; /* 첫 화면은 홈. 공유용 저장본은 비밀번호 없이 보이는 진행현황부터 */
-  var inf = !!INF_VIEWS[v], md = !!MD_VIEWS[v];
+  if (!known(v)) v = CUR_VIEW = window.__SNAPSHOT__ ? 'progress' : 'md-home-main'; /* 첫 화면은 홈. 공유용 저장본은 비밀번호 없이 보이는 진행현황부터 */
+  var inf = !!INF_VIEWS[v], md = !!MD_VIEWS[v], ads = v === 'ads';
+  if (ads && !ADS.frame && !ADS.msg) openAds();
+  var gate = gateFor(v);
   Object.keys(VIEWS).forEach(function (k) { var el = $('v-' + k); if (el) el.hidden = k !== v; });
-  $('v-inf').hidden = !inf; $('v-md').hidden = !md; document.body.classList.toggle('inf', inf || md);
+  $('v-inf').hidden = !inf; $('v-md').hidden = !md || gate; $('v-ads').hidden = !ads || gate; $('v-gate').hidden = !gate; document.body.classList.toggle('inf', inf || md || ads);
+  if (gate) drawGate();
   if (md) { $('mdTitle').textContent = 'MD 데일리 › ' + MD_VIEWS[v]; $('mdFrame').setAttribute('src', MD_URL + '#' + v.slice(3).replace('-', '/')); }
   if (inf) {
     var sub = v.slice(4), fr = $('infFrame');
@@ -2231,13 +2297,14 @@ function showView() {
     infShown = v;
   }
   document.querySelectorAll('.side-nav a[data-nav]').forEach(function (a) { a.classList.toggle('cur', a.dataset.nav === v); if (a.dataset.nav === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  document.title = (VIEWS[v] || INF_VIEWS[v] || MD_VIEWS[v]) + ' | dfang';
+  document.title = (ads ? '통합 광고 대시보드' : VIEWS[v] || INF_VIEWS[v] || MD_VIEWS[v]) + ' | dfang';
   document.body.classList.remove('side-open'); $('menuBtn').setAttribute('aria-expanded', 'false');
   if (v === 'calendar' && window.calInit) window.calInit();
   if (v === 'reviews' && window.revInit) window.revInit();
   if (VIEWS[v] && v !== 'calendar' && v !== 'progress' && v !== 'reviews' && state.data) deskRefresh();
   if (toMembers) setTimeout(function () { $('membersSec').scrollIntoView(); }, 0); else window.scrollTo(0, 0);
 }
+function known(v) { return !!(VIEWS[v] || INF_VIEWS[v] || MD_VIEWS[v]) || v === 'ads'; }
 var infShown = '';
 /* 화면 전환: 주소(#)를 바꾸지 않고 바꿔요. 플로우 미리보기처럼 파일을 다른 사이트 안에서 열 때 메뉴를 눌러도 밖으로 나가지 않게. */
 function setHash(v) { try { if (location.protocol === 'http:' || location.protocol === 'https:' || location.protocol === 'file:') history.replaceState(null, '', location.href.split('#')[0] + '#' + v); } catch (e) {} }
@@ -2246,9 +2313,9 @@ document.addEventListener('click', function (e) {
   var a = e.target.closest('a[href^="#"]'); if (!a) return;
   var h = a.getAttribute('href').slice(1);
   e.preventDefault();
-  if (VIEWS[h] || INF_VIEWS[h] || MD_VIEWS[h] || h === 'members') goView(h);
+  if (known(h) || h === 'members') goView(h);
 });
-window.addEventListener('hashchange', function () { var h = (location.hash || '').slice(1); if ((VIEWS[h] || INF_VIEWS[h] || MD_VIEWS[h] || h === 'members') && h !== CUR_VIEW) { CUR_VIEW = h; showView(); } });
+window.addEventListener('hashchange', function () { var h = (location.hash || '').slice(1); if ((known(h) || h === 'members') && h !== CUR_VIEW) { CUR_VIEW = h; showView(); } });
 var infQueue = null;
 $('infFrame').addEventListener('load', function () { if (infQueue) { var a = infQueue; infQueue = null; setTimeout(function () { $('infFrame').contentWindow.postMessage({ infAct: a }, '*'); }, 300); } });
 document.querySelectorAll('[data-infact]').forEach(function (a) {
@@ -2285,10 +2352,10 @@ load();
 (function () {
   var form = document.getElementById('mSearch'), inp = document.getElementById('mSearchIn'), box = document.getElementById('mSearchRes');
   if (!form) return;
-  var KW = { calendar: '일정 콘텐츠 업로드', progress: '미션 제출 서포터즈정보 멤버 연락처 반려견 인스타 블로그 제품', messages: '안내 공지 문자', guide: '가이드 가이드라인 커스텀매트 러그매트', cost: '비용 예산 금액', 'inf-overview': '인플루언서 개요', 'inf-list': '인플루언서 목록', 'inf-time': '날짜', 'inf-deals': '협찬', 'inf-pitch': '제안 회신' };
-  var items = [].slice.call(document.querySelectorAll('.side-nav a[data-nav],.side-nav a[href*="dfang-ads"],#mdInv,#calcLink')).map(function (a) {
+  var KW = { ads: '광고비 예산 소재 네이버 메타 meta roas', calendar: '일정 콘텐츠 업로드', progress: '미션 제출 서포터즈정보 멤버 연락처 반려견 인스타 블로그 제품', messages: '안내 공지 문자', guide: '가이드 가이드라인 커스텀매트 러그매트', cost: '비용 예산 금액', 'inf-overview': '인플루언서 개요', 'inf-list': '인플루언서 목록', 'inf-time': '날짜', 'inf-deals': '협찬', 'inf-pitch': '제안 회신' };
+  var items = [].slice.call(document.querySelectorAll('.side-nav a[data-nav],#mdInv,#calcLink')).map(function (a) {
     var g = a.closest('.ngrp').querySelector('.ngrp-h').textContent.trim();
-    return { a: a, name: a.textContent.trim(), grp: g, key: (a.textContent + ' ' + g + ' ' + (/^md-/.test(a.getAttribute('data-nav')) ? 'md 데일리 엠디 ' : a.dataset.nav ? '' : a.id === 'calcLink' ? '견적 가격' : a.id ? '재고 엠디' : '광고비 예산 소재 네이버 메타 meta roas') + (KW[a.getAttribute('data-nav')] || '')).toLowerCase().replace(/\s/g, '') };
+    return { a: a, name: a.textContent.trim(), grp: g, key: (a.textContent + ' ' + g + ' ' + (/^md-/.test(a.getAttribute('data-nav')) ? 'md 데일리 엠디 ' : a.dataset.nav ? '' : a.id === 'calcLink' ? '견적 가격' : '재고 엠디') + (KW[a.getAttribute('data-nav')] || '')).toLowerCase().replace(/\s/g, '') };
   });
   var hits = [], on = 0;
   function draw() {
