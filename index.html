@@ -1240,12 +1240,12 @@ function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDat
 /* ---------- 운영 데스크 공통 저장 (Apps Script) ---------- */
 function deskApi(fn, arg) {
   return new Promise(function (res, rej) {
-    if (window.__SNAPSHOT__) { var S = window.__SNAPSHOT__; if (fn === 'docList') return res({ items: S.docs || [] }); if (fn === 'reviewList') return res({ items: S.reviews || [] }); return rej(new Error('공유용 저장본에서는 볼 수 없거나 고칠 수 없어요. 대시보드 링크에서 해 주세요.')); }
+    if (window.__SNAPSHOT__ && fn !== 'deskOpen') { var S = window.__SNAPSHOT__; if (fn === 'docList') return res({ items: S.docs || [] }); if (fn === 'reviewList') return res({ items: S.reviews || [] }); return rej(new Error('공유용 저장본에서는 볼 수 없거나 고칠 수 없어요. 대시보드 링크에서 해 주세요.')); }
     if (window.google && google.script && google.script.run) {
       google.script.run.withSuccessHandler(res).withFailureHandler(function (e) { rej(new Error(e && e.message || e)); })[fn](arg || {});
       return;
     }
-    if (!API_URL || window.__PREVIEW__) return rej(new Error('NO_SERVER'));
+    if (!API_URL || (window.__PREVIEW__ && fn !== 'deskOpen')) return rej(new Error('NO_SERVER'));
     fetch(API_URL, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action: fn }, arg || {})) })
       .then(function (r) { return r.json(); })
       .then(function (d) { if (!d.ok) throw new Error(d.error === '알 수 없는 요청' ? 'NO_SERVER' : (d.error || '요청 실패')); res(d.data); })
@@ -2065,11 +2065,21 @@ function drawAds() {
   $('adsBox').appendChild(f); ADS.frame = f;
 }
 function closeAds() { $('adsBox').textContent = ''; ADS.frame = null; ADS.html = ''; }
+/* 저장본: 첫 화면 비밀번호(서버가 공유 비밀번호로 바꿔 줘요)나 공유 비밀번호 둘 다 받아요. 서버에 못 닿으면 넣은 값을 그대로 써요. */
+function snapUnlock(v) {
+  if (MD.busy || ADS.busy) return;
+  MD.busy = true; MDG.msg = ''; ADS.msg = ''; showView();
+  deskApi('deskOpen', { pin: v }).then(function (d) { return d && d.pass || v; }, function () { return v; }).then(function (p) {
+    PASS = p; MD.busy = false;
+    if (CUR_VIEW === 'ads') { openAds(); drawGate(); } else { openMd(); showView(); }
+  });
+}
 function sendMd(p) { MDG.need = false; MDG.msg = ''; $('mdFrame').contentWindow.postMessage({ dfangPass: p }, MD_ORIGIN); }
 $('gateForm').addEventListener('submit', function (e) {
   e.preventDefault(); var v = $('gateIn').value; $('gateIn').value = '';
   if (LOCKED) { if (v) unlock(v); else { openAds(); drawGate(); } }
-  else if (CUR_VIEW === 'ads') { PASS = v || PASS; openAds(); drawGate(); } else if (v && snapMdWait()) { PASS = v; MDG.msg = ''; openMd(); showView(); } else if (v) { sendMd(v); showView(); }
+  else if (IS_SNAP && v && (CUR_VIEW === 'ads' || snapMdWait())) snapUnlock(v);
+  else if (CUR_VIEW === 'ads') { PASS = v || PASS; openAds(); drawGate(); } else if (v) { sendMd(v); showView(); }
 });
 $('adsReload').addEventListener('click', function () { closeAds(); openAds(); showView(); });
 window.addEventListener('message', function (e) {
