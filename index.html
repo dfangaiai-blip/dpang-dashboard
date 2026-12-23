@@ -1993,14 +1993,16 @@ var PASS = IS_SNAP ? '' : (function () { try { return sessionStorage.getItem(PAS
 var LOCKED = !IS_SNAP && !PASS, booted = false;
 var ADS = { html: '', frame: null, busy: false, msg: '' }, MDG = { need: false, msg: '' };
 var PIN = { busy: false, msg: '' }, MD = { url: '', busy: false, direct: false };
-function gateFor(v) { return LOCKED || (v === 'ads' ? !ADS.html : !!MD_VIEWS[v] && (MDG.need || MD.busy)); }
+function gateFor(v) { return LOCKED || (v === 'ads' ? !ADS.html : !!MD_VIEWS[v] && (MDG.need || MD.busy || snapMdWait())); }
+/* 공유용 저장본: 비밀번호는 파일에 없어요. 열 때 넣으면 MD 사이트에서 바로 받아 이 화면에서 풀어요. */
+function snapMdWait() { return IS_SNAP && !MD.url && !MD.direct; }
 function drawGate() {
   var ads = LOCKED || CUR_VIEW === 'ads', wait = ads ? ADS.busy || PIN.busy : MD.busy;
   $('gateBtn').disabled = $('gateIn').disabled = wait;
   $('gateIn').required = !(ads && PASS); /* 연결만 실패했으면 "열기"만 눌러도 다시 시도해요 */
   $('gateMsg').classList.toggle('wait', wait);
   $('gateMsg').textContent = wait ? (LOCKED ? '확인하는 중이에요. 10초쯤 걸릴 수 있어요.' : (ads ? '광고' : 'MD') + ' 대시보드를 불러오는 중이에요. 10초쯤 걸릴 수 있어요.') : LOCKED ? PIN.msg || ADS.msg : (ads ? ADS : MDG).msg;
-  $('gateTxt').textContent = LOCKED ? '처음 한 번만 비밀번호를 넣으면 모든 메뉴를 볼 수 있어요.' : ads ? '비밀번호를 넣으면 이 화면에서 바로 열려요.' : MD.busy ? '비밀번호는 다시 넣지 않아도 돼요.' : 'MD 비밀번호가 달라요. MD 비밀번호를 넣어 주세요.';
+  $('gateTxt').textContent = LOCKED ? '처음 한 번만 비밀번호를 넣으면 모든 메뉴를 볼 수 있어요.' : ads || snapMdWait() ? '비밀번호를 넣으면 이 화면에서 바로 열려요.' : MD.busy ? '비밀번호는 다시 넣지 않아도 돼요.' : 'MD 비밀번호가 달라요. MD 비밀번호를 넣어 주세요.';
   $('gateAlt').hidden = LOCKED; $('gateAlt').href = ads ? ADS_URL : MD_URL;
 }
 /* 첫 화면 비밀번호 확인 */
@@ -2017,20 +2019,23 @@ function unlock(v) {
 function openMd() {
   if (MD.busy || MD.url || MD.direct || !PASS) return;
   MD.busy = true;
-  var api = window.crypto && crypto.subtle, pass = PASS;
+  var api = window.crypto && crypto.subtle, pass = PASS, dec = false;
   fetch(MD_URL, { credentials: 'omit' }).then(function (r) { if (!r.ok) throw Error(); return r.text(); }).then(function (t) {
     var m = t.match(/atob\('([A-Za-z0-9+\/=]+)'\)/), it = t.match(/iterations:(\d+)/);
     if (t.indexOf('dfangMd') >= 0 || !m || !it || !api) throw Error();
     var raw = Uint8Array.from(atob(m[1]), function (c) { return c.charCodeAt(0); });
     return api.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']).then(function (b) {
       return api.deriveKey({ name: 'PBKDF2', salt: raw.slice(0, 16), iterations: +it[1], hash: 'SHA-256' }, b, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
-    }).then(function (k) { return api.decrypt({ name: 'AES-GCM', iv: raw.slice(16, 28) }, k, raw.slice(28)); });
+    }).then(function (k) { dec = true; return api.decrypt({ name: 'AES-GCM', iv: raw.slice(16, 28) }, k, raw.slice(28)); });
   }).then(function (d) {
     /* MD 화면이 자기 사이트에 있을 때처럼 데이터 주소를 찾게 해요. */
     var fix = '<script>(function(){var f=window.fetch,M=' + JSON.stringify(MD_URL) + ';window.fetch=function(u,o){if(typeof u==="string")u=/^https:\\/\\/bienmade-daily\\.pages\\.dev\\/api\\/price-comments/.test(u)?M+"api/price-comments":new URL(u,M).href;return f.call(window,u,o)}})()<' + '/script>';
     var h = new TextDecoder().decode(d).replace(/<head[^>]*>|<html[^>]*>/i, function (x) { return x + fix; });
     MD.url = URL.createObjectURL(new Blob([h], { type: 'text/html;charset=utf-8' }));
-  }).catch(function () { MD.direct = true; }).then(function () { MD.busy = false; if (MD_VIEWS[CUR_VIEW]) showView(); });
+  }).catch(function () {
+    if (IS_SNAP && dec) { PASS = ''; MDG.msg = '비밀번호가 맞지 않아요.'; } /* 저장본: 틀리면 다시 묻기 */
+    else MD.direct = true;
+  }).then(function () { MD.busy = false; if (MD_VIEWS[CUR_VIEW]) showView(); });
 }
 function openAds() {
   if (ADS.busy || !PASS) return;
@@ -2064,7 +2069,7 @@ function sendMd(p) { MDG.need = false; MDG.msg = ''; $('mdFrame').contentWindow.
 $('gateForm').addEventListener('submit', function (e) {
   e.preventDefault(); var v = $('gateIn').value; $('gateIn').value = '';
   if (LOCKED) { if (v) unlock(v); else { openAds(); drawGate(); } }
-  else if (CUR_VIEW === 'ads') { PASS = v || PASS; openAds(); drawGate(); } else if (v) { sendMd(v); showView(); }
+  else if (CUR_VIEW === 'ads') { PASS = v || PASS; openAds(); drawGate(); } else if (v && snapMdWait()) { PASS = v; MDG.msg = ''; openMd(); showView(); } else if (v) { sendMd(v); showView(); }
 });
 $('adsReload').addEventListener('click', function () { closeAds(); openAds(); showView(); });
 window.addEventListener('message', function (e) {
@@ -2083,7 +2088,7 @@ function showView() {
   var v = CUR_VIEW, toMembers = v === 'members'; /* 서포터즈 정보는 진행현황 화면 아래로 합침 */
   if (toMembers) v = CUR_VIEW = 'progress';
   if (v === 'inf-pitch') { v = CUR_VIEW = 'inf-list'; setHash(v); } /* 목록에 합친 옛 메뉴 주소 */
-  if (!known(v)) v = CUR_VIEW = window.__SNAPSHOT__ ? 'progress' : 'md-home-main'; /* 첫 화면은 홈. 공유용 저장본은 비밀번호 없이 보이는 진행현황부터 */
+  if (!known(v)) v = CUR_VIEW = 'md-home-main'; /* 첫 화면은 홈. 공유용 저장본도 홈부터(비밀번호를 넣으면 열려요) */
   var inf = !!INF_VIEWS[v], md = !!MD_VIEWS[v], ads = v === 'ads';
   if (ads && !ADS.html && !ADS.msg) openAds();
   if (md) openMd();
@@ -2091,7 +2096,7 @@ function showView() {
   Object.keys(VIEWS).forEach(function (k) { var el = $('v-' + k); if (el) el.hidden = k !== v; });
   $('v-inf').hidden = !inf; $('v-md').hidden = !md || gate; $('v-ads').hidden = !ads || gate; $('v-gate').hidden = !gate; document.body.classList.toggle('inf', inf || md || ads);
   if (gate) drawGate(); else if (ads) drawAds();
-  if (md && !MD.busy) { $('mdTitle').textContent = 'MD 데일리 › ' + MD_VIEWS[v]; $('mdFrame').setAttribute('src', (MD.url || MD_URL) + '#' + v.slice(3).replace('-', '/')); }
+  if (md && !MD.busy && !snapMdWait()) { $('mdTitle').textContent = 'MD 데일리 › ' + MD_VIEWS[v]; $('mdFrame').setAttribute('src', (MD.url || MD_URL) + '#' + v.slice(3).replace('-', '/')); }
   if (inf) {
     var sub = v.slice(4), fr = $('infFrame');
     if (!fr.getAttribute('src')) fr.setAttribute('src', INF_URL + '#' + sub);
