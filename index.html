@@ -405,6 +405,15 @@ th{background:#f5f6f8!important;color:#6b7280}
 #v-reviews .cal-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 19px}
 #v-reviews .cal-filters,#v-reviews .cal-acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #v-reviews .cal-filters label{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);font-weight:600}
+#v-reviews .rv-lb{font-size:12.5px;color:var(--muted);font-weight:600}
+#v-reviews .rv-range.on .sel{border-color:var(--nv);background:var(--mint)}
+button.kpi{font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%}button.kpi:hover{border-color:var(--nv)}
+#rvKpis .kpi.hl{box-shadow:none}#rvKpis .kpi.pick{border-color:var(--nv);background:var(--mint);box-shadow:inset 0 3px 0 var(--nv)}
+#rvKpis .kpi.pick.warn{border-color:var(--red);background:var(--redsoft);box-shadow:inset 0 3px 0 var(--red)}
+#rvKpis .kpi .go{display:block;margin-top:6px;font-size:12px;font-weight:700;color:var(--green2)}
+.rv-focus{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px;padding:12px 19px;border:1px solid var(--nv);border-radius:14px;background:var(--mint);font-size:15px;font-weight:800}
+.rv-focus[hidden]{display:none}.rv-focus.bad{border-color:var(--red);background:var(--redsoft)}
+.rv-g.one{grid-template-columns:1fr}
 #v-reviews .cal-filters .search{min-width:240px;flex:0 1 320px}
 #v-reviews .cal-filters .sel{height:36px;border:1px solid var(--line);border-radius:9px;padding:0 8px;background:#fff;font-weight:700;font-size:13px}
 #v-reviews .cal-acts .btn{display:inline-flex;align-items:center;text-decoration:none;height:36px}
@@ -416,7 +425,7 @@ button.rv-row:hover{background:#f7f8fa}.rv-row.on{background:var(--mint)}
 .rv-row .t{height:10px;border-radius:5px;background:#f0f1f3;overflow:hidden}.rv-row .t i{display:block;height:100%;border-radius:5px;background:var(--nv)}
 .rv-row .n{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .rv-m{display:flex;align-items:flex-end;gap:8px;height:170px}
-.rv-m div{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11.5px;color:var(--muted)}
+.rv-m div{white-space:nowrap;flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11.5px;color:var(--muted)}
 .rv-m b{color:var(--ink);font-size:12px}.rv-m i{display:block;width:100%;max-width:34px;min-height:2px;background:var(--nv);border-radius:4px 4px 0 0;margin:3px 0 5px}
 .rv-topics{display:flex;flex-wrap:wrap;gap:7px;padding:4px 19px 19px}
 .rv-list{list-style:none;margin:0;padding:0 19px 8px}
@@ -618,8 +627,8 @@ button.rv-row:hover{background:#f7f8fa}.rv-row.on{background:var(--mint)}
   <div id="rvNotice"></div>
   <section class="card pickcard">
     <div class="cal-filters">
-      <label>기간<select class="sel" id="rvPeriod"><option value="0">전체</option><option value="30">최근 30일</option><option value="90">최근 90일</option><option value="365">최근 1년</option><option value="custom">직접 설정</option></select></label>
-      <span class="rv-range" id="rvRange" hidden><input type="date" class="sel" id="rvFrom" aria-label="시작일"><span>~</span><input type="date" class="sel" id="rvTo" aria-label="종료일"></span>
+      <b class="rv-lb">기간</b><div class="seg" id="rvPeriod"><button type="button" class="on" data-per="0">전체</button><button type="button" data-per="7">7일</button><button type="button" data-per="30">30일</button><button type="button" data-per="90">90일</button><button type="button" data-per="365">1년</button></div>
+      <span class="rv-range" id="rvRange"><input type="date" class="sel" id="rvFrom" aria-label="시작일"><span>~</span><input type="date" class="sel" id="rvTo" aria-label="종료일"></span>
       <label>제품<select class="sel" id="rvProd" style="max-width:260px"></select></label>
     </div>
     <div class="cal-acts"><a class="btn" href="https://brand.naver.com/dfang" target="_blank" rel="noopener">스토어 ↗</a><a class="btn" id="rvSheet" href="#" target="_blank" rel="noopener" hidden>원본 시트</a><button type="button" class="btn pri" id="rvUp">+ 리뷰 엑셀 올리기</button><input type="file" id="rvFile" accept=".xlsx,.csv" hidden></div>
@@ -627,11 +636,12 @@ button.rv-row:hover{background:#f7f8fa}.rv-row.on{background:var(--mint)}
   <div id="rvEmpty" class="card" style="margin-top:14px" hidden></div>
   <div id="rvMain" hidden>
     <section class="kpis" id="rvKpis"></section>
+    <div class="rv-focus" id="rvFocus" hidden><span id="rvFocusT"></span><button type="button" class="btn" data-mood="">전체 리뷰 보기</button></div>
     <div class="rv-g">
       <section class="card"><div class="card-h"><div><h2>별점 분포</h2><p>누르면 그 별점 리뷰만 보여요</p></div></div><div class="rv-b" id="rvStars"></div></section>
       <section class="card"><div class="card-h"><div><h2>월별 리뷰 수</h2><p>최근 12개월</p></div></div><div class="rv-b"><div class="rv-m" id="rvMonths"></div></div></section>
     </div>
-    <div class="rv-g">
+    <div class="rv-g" id="rvTopics2">
       <section class="card"><div class="card-h"><div><h2>좋은 리뷰에 많은 이야기</h2><p>4~5점 리뷰에 들어간 단어로 묶었어요</p></div></div><div class="rv-topics" id="rvTopGood"></div></section>
       <section class="card"><div class="card-h"><div><h2>아쉬운 리뷰에 많은 이야기</h2><p>1~3점 리뷰에 들어간 단어로 묶었어요</p></div></div><div class="rv-topics" id="rvTopBad"></div></section>
     </div>
@@ -1649,7 +1659,7 @@ $('kfDel').addEventListener('click', function () {
 });
 
 /* ---------- 스마트스토어 리뷰 ---------- */
-var REV = { items: [], mode: null, url: '', star: 0, topic: '', mood: '', shown: 30, inited: false, LS: 'dpangReviews' };
+var REV = { items: [], mode: null, url: '', star: 0, topic: '', tm: '', mood: '', per: '0', shown: 30, inited: false, LS: 'dpangReviews' };
 REV.TOPICS = [
   ['미끄럼', /미끄|미끌|슬개골|관절/], ['두께·쿠션', /두께|두꺼|두껍|얇|쿠션|푹신|폭신|도톰/], ['청소·방수', /청소|닦|방수|오줌|소변|배변|세척|물걸레/],
   ['냄새', /냄새|향이/], ['사이즈·재단', /사이즈|크기|재단|치수|맞춤|딱 맞/], ['색상·디자인', /색상|색감|컬러|디자인|예쁘|예뻐|이쁘|이뻐|인테리어/],
@@ -1676,9 +1686,18 @@ function rvLoad() {
   });
 }
 function rvBase() {
-  var per = $('rvPeriod').value, days = +per, prod = $('rvProd').value, from = days ? ymdOf(addDays(kstToday(), -days + 1)) : '', to = '';
-  if (per === 'custom') { from = $('rvFrom').value; to = $('rvTo').value; if (from && to && from > to) { var x = from; from = to; to = x; } }
+  var prod = $('rvProd').value, from = '', to = '';
+  if (REV.per !== '0') { from = $('rvFrom').value; to = $('rvTo').value; if (from && to && from > to) { var x = from; from = to; to = x; } }
   return REV.items.filter(function (r) { return (!from || r.date >= from) && (!to || (r.date && r.date <= to)) && (!prod || (prod.slice(0, 2) === 'g:' ? r.group === prod.slice(2) : r.product === prod)); });
+}
+/** 기간 버튼 표시와 날짜 칸을 맞춰요. 날짜 칸을 직접 고치면 REV.per = 'custom' */
+function rvPerShow() {
+  if (REV.per !== 'custom') {
+    var ds = REV.items.map(function (r) { return r.date; }).filter(String).sort(), t = kstToday();
+    $('rvFrom').value = REV.per === '0' ? ds[0] || '' : ymdOf(addDays(t, 1 - REV.per)); $('rvTo').value = REV.per === '0' ? ds[ds.length - 1] || '' : ymdOf(t);
+  }
+  document.querySelectorAll('#rvPeriod button').forEach(function (b) { b.classList.toggle('on', b.dataset.per === REV.per); b.setAttribute('aria-pressed', b.dataset.per === REV.per); });
+  $('rvRange').classList.toggle('on', REV.per === 'custom');
 }
 function rvAvg(list) { var s = list.filter(function (r) { return r.score; }); return s.length ? (s.reduce(function (a, r) { return a + r.score; }, 0) / s.length).toFixed(2) : '-'; }
 function rvTopicRe() { var t = REV.TOPICS.filter(function (x) { return x[0] === REV.topic; })[0]; return t && t[1]; }
@@ -1702,14 +1721,25 @@ function rvRender() {
   $('rvProd').value = cur; if ($('rvProd').value !== cur) $('rvProd').value = '';
   inG = $('rvProd').value ? inG : '';
 
-  var L = rvBase(), low = L.filter(function (r) { return r.score && r.score <= 3; }).length, good = L.filter(function (r) { return r.score >= 4; }).length;
+  rvPerShow();
+  var L = rvBase(), all = L, low = L.filter(function (r) { return r.score && r.score <= 3; }).length, good = L.filter(function (r) { return r.score >= 4; }).length;
   var pct = function (n) { return L.length ? Math.round(n / L.length * 100) + '%' : '0%'; };
   var last = L.reduce(function (a, r) { return r.date > a ? r.date : a; }, '');
-  $('rvKpis').innerHTML = kpi('리뷰', L.length.toLocaleString('ko-KR'), '개', last ? '가장 최근 ' + last : '', 'inbox', 'hl') + kpi('평균 별점', rvAvg(L), '/ 5', '별점이 있는 리뷰 기준', 'star') +
-    kpi('좋은 리뷰', good.toLocaleString('ko-KR'), '개', '4~5점 · 전체의 ' + pct(good), 'check') +
-    kpi('아쉬운 리뷰', low.toLocaleString('ko-KR'), '개', '1~3점 · 전체의 ' + pct(low), 'alert', low ? 'warn' : '');
+  var card = function (mood, html) { // 누를 수 있는 요약 카드
+    var on = REV.mood === mood;
+    return html.replace('<div class="kpi ', '<button type="button" data-mood="' + mood + '" aria-pressed="' + on + '" class="kpi ' + (on && mood ? 'pick ' : '')).replace(/<\/div>$/, '<span class="go">' + (!mood ? '전체 보기' : on ? '보는 중 ✓' : '이 리뷰만 보기 →') + '</span></button>');
+  };
+  $('rvKpis').innerHTML = card('', kpi('리뷰', L.length.toLocaleString('ko-KR'), '개', last ? '가장 최근 ' + last : '', 'inbox', 'hl')) + kpi('평균 별점', rvAvg(L), '/ 5', '별점이 있는 리뷰 기준', 'star') +
+    card('good', kpi('좋은 리뷰', good.toLocaleString('ko-KR'), '개', '4~5점 · 전체의 ' + pct(good), 'check')) +
+    card('bad', kpi('아쉬운 리뷰', low.toLocaleString('ko-KR'), '개', '1~3점 · 전체의 ' + pct(low), 'alert', low ? 'warn' : ''));
+  // 좋은/아쉬운 리뷰를 고르면 아래 정리가 모두 그 리뷰만으로 바뀌어요
+  if (REV.mood) L = L.filter(function (r) { return rvMoodOf(r) === REV.mood; });
+  $('rvFocus').hidden = !REV.mood; $('rvFocus').classList.toggle('bad', REV.mood === 'bad');
+  $('rvFocusT').textContent = (REV.mood === 'bad' ? '아쉬운 리뷰(1~3점)' : '좋은 리뷰(4~5점)') + '만 정리해서 보는 중 · ' + L.length.toLocaleString('ko-KR') + '개';
+  $('rvTopics2').classList.toggle('one', !!REV.mood);
+  $('rvTopGood').parentNode.hidden = REV.mood === 'bad'; $('rvTopBad').parentNode.hidden = REV.mood === 'good';
 
-  $('rvStars').innerHTML = [5, 4, 3, 2, 1].map(function (n) {
+  $('rvStars').innerHTML = (REV.mood === 'good' ? [5, 4] : REV.mood === 'bad' ? [3, 2, 1] : [5, 4, 3, 2, 1]).map(function (n) {
     var c = L.filter(function (r) { return r.score === n; }).length;
     return '<button type="button" class="rv-row' + (REV.star === n ? ' on' : '') + '" data-star="' + n + '" aria-pressed="' + (REV.star === n) + '"><b>' + n + '점</b><span class="t"><i style="width:' + (L.length ? c / L.length * 100 : 0) + '%"></i></span><span class="n">' + c.toLocaleString('ko-KR') + '개 · ' + pct(c) + '</span></button>';
   }).join('');
@@ -1722,7 +1752,7 @@ function rvRender() {
   var topics = function (id, mood) {
     var G = L.filter(function (r) { return rvMoodOf(r) === mood; });
     var tp = REV.TOPICS.map(function (x) { return [x[0], G.filter(function (r) { return x[1].test(r.body); }).length]; }).filter(function (x) { return x[1]; }).sort(function (a, b) { return b[1] - a[1]; });
-    $(id).innerHTML = tp.map(function (x) { var on = REV.topic === x[0] && REV.mood === mood; return '<button type="button" class="cchip' + (on ? ' on' : '') + '" style="--c:var(--' + (mood === 'good' ? 'nv' : 'red') + ')" data-topic="' + esc(x[0]) + '" data-tm="' + mood + '" aria-pressed="' + on + '">' + esc(x[0]) + '<b>' + x[1] + '</b></button>'; }).join('') || '<span class="cal-count">묶을 만한 단어가 없어요</span>';
+    $(id).innerHTML = tp.map(function (x) { var on = REV.topic === x[0] && REV.tm === mood; return '<button type="button" class="cchip' + (on ? ' on' : '') + '" style="--c:var(--' + (mood === 'good' ? 'nv' : 'red') + ')" data-topic="' + esc(x[0]) + '" data-tm="' + mood + '" aria-pressed="' + on + '">' + esc(x[0]) + '<b>' + x[1] + '</b></button>'; }).join('') || '<span class="cal-count">묶을 만한 단어가 없어요</span>';
   };
   topics('rvTopGood', 'good'); topics('rvTopBad', 'bad');
 
@@ -1730,12 +1760,13 @@ function rvRender() {
   var keys = Object.keys(by).sort(function (a, b) { return by[b].length - by[a].length; }), cut = REV.allProd ? keys.length : 12;
   $('rvProdT').textContent = inG ? inG + ' 상품별 정리' : '제품별 정리'; $('rvProdS').textContent = inG ? '상품을 누르면 그 상품 리뷰만 보여요' : '비슷한 상품끼리 묶었어요. 누르면 상품별로 나눠 보여요';
   $('rvProdBack').hidden = !inG; $('rvProdMore').hidden = keys.length <= cut; $('rvProdMore').textContent = '나머지 상품 ' + (keys.length - cut) + '개 더 보기';
-  $('rvProds').innerHTML = '<table class="clist rv-tb"><thead><tr><th>제품</th><th>리뷰</th><th>평균 별점</th><th>3점 이하</th><th>많이 나온 이야기</th></tr></thead><tbody>' +
+  var tot = {}; all.forEach(function (r) { var k = inG ? r.product : r.group; tot[k] = (tot[k] || 0) + 1; });
+  $('rvProds').innerHTML = '<table class="clist rv-tb"><thead><tr><th>제품</th><th>리뷰</th><th>평균 별점</th><th>' + (REV.mood ? '그 제품 리뷰 중' : '3점 이하') + '</th><th>많이 나온 이야기</th></tr></thead><tbody>' +
     keys.slice(0, cut).map(function (n) {
       var g = by[n], top = REV.TOPICS.map(function (x) { return [x[0], g.filter(function (r) { return x[1].test(r.body); }).length]; }).filter(function (x) { return x[1]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 3);
-      return '<tr class="row" data-prod="' + esc(inG ? n : 'g:' + n) + '"><td><b>' + esc(n) + '</b></td><td>' + g.length.toLocaleString('ko-KR') + '개</td><td>' + rvAvg(g) + '</td><td>' + g.filter(function (r) { return r.score && r.score <= 3; }).length + '개</td><td>' + esc(top.map(function (x) { return x[0] + ' ' + x[1]; }).join(' · ') || '-') + '</td></tr>';
+      return '<tr class="row" data-prod="' + esc(inG ? n : 'g:' + n) + '"><td><b>' + esc(n) + '</b></td><td>' + g.length.toLocaleString('ko-KR') + '개</td><td>' + rvAvg(g) + '</td><td>' + (REV.mood ? (g.length / tot[n] * 100).toFixed(1) + '%' : g.filter(function (r) { return r.score && r.score <= 3; }).length + '개') + '</td><td>' + esc(top.map(function (x) { return x[0] + ' ' + x[1]; }).join(' · ') || '-') + '</td></tr>';
     }).join('') + '</tbody></table>';
-  rvListRender(L);
+  rvListRender(all);
 }
 function rvListRender(L) {
   L = L || rvBase();
@@ -1743,12 +1774,12 @@ function rvListRender(L) {
   var cnt = function (m) { return L.filter(function (r) { return !m || rvMoodOf(r) === m; }).length; };
   $('rvMood').innerHTML = [['', '전체'], ['good', '좋은 리뷰'], ['bad', '아쉬운 리뷰']].map(function (m) { return '<button type="button" class="' + (REV.mood === m[0] ? 'on' : '') + '" data-mood="' + m[0] + '" aria-pressed="' + (REV.mood === m[0]) + '">' + m[1] + ' ' + cnt(m[0]).toLocaleString('ko-KR') + '</button>'; }).join('');
   var list = L.filter(function (r) {
-    return (!REV.mood || rvMoodOf(r) === REV.mood) && (!REV.star || r.score === REV.star) && (!re || re.test(r.body)) && (!q || (r.body + ' ' + r.product).toLowerCase().indexOf(q) >= 0);
+    return (!REV.mood || rvMoodOf(r) === REV.mood) && (!REV.star || r.score === REV.star) && (!re || (rvMoodOf(r) === REV.tm && re.test(r.body))) && (!q || (r.body + ' ' + r.product).toLowerCase().indexOf(q) >= 0);
   }).sort(function (a, b) {
     var byDate = b.date.localeCompare(a.date);
     return sort === 'low' ? (a.score || 9) - (b.score || 9) || byDate : sort === 'long' ? b.body.length - a.body.length : byDate;
   });
-  $('rvCount').textContent = [REV.mood === 'good' ? '좋은 리뷰(4~5점)' : REV.mood === 'bad' ? '아쉬운 리뷰(1~3점)' : '', REV.star ? REV.star + '점' : '', REV.topic, q ? '"' + q + '"' : '', list.length.toLocaleString('ko-KR') + '개'].filter(String).join(' · ');
+  $('rvCount').textContent = [REV.mood === 'good' ? '좋은 리뷰(4~5점)' : REV.mood === 'bad' ? '아쉬운 리뷰(1~3점)' : '', REV.star ? REV.star + '점' : '', REV.topic ? (REV.mood ? '' : REV.tm === 'good' ? '좋은 리뷰 중 ' : '아쉬운 리뷰 중 ') + REV.topic : '', q ? '"' + q + '"' : '', list.length.toLocaleString('ko-KR') + '개'].filter(String).join(' · ');
   $('rvReset').hidden = !(REV.mood || REV.star || REV.topic || q);
   $('rvList').innerHTML = list.slice(0, REV.shown).map(function (r) {
     return '<li><div class="h"><span class="rv-st' + (r.score && r.score <= 3 ? ' low' : '') + '" aria-label="별점 ' + r.score + '점">' + rvStar(r.score) + '</span><span class="p">' + esc(r.product) + '</span><span>' + esc(r.date) + '</span>' + (r.kind ? '<span class="rv-tag">' + esc(r.kind) + '</span>' : '') + '</div><p>' + esc(r.body || '(내용 없음)') + '</p>' + '</li>';
@@ -1756,13 +1787,9 @@ function rvListRender(L) {
   $('rvMore').hidden = list.length <= REV.shown;
 }
 function rvFilter(all) { REV.shown = 30; REV.allProd = false; if (all) rvRender(); else rvListRender(); }
-['rvPeriod', 'rvProd', 'rvFrom', 'rvTo'].forEach(function (id) { $(id).addEventListener('change', function () {
-  if (id === 'rvPeriod') {
-    var c = this.value === 'custom'; $('rvRange').hidden = !c;
-    if (c && !$('rvFrom').value) { var t = kstToday(); $('rvFrom').value = ymdOf(new Date(t.getFullYear(), t.getMonth(), 1)); $('rvTo').value = ymdOf(t); }
-  }
-  rvFilter(true);
-}); });
+$('rvProd').addEventListener('change', function () { rvFilter(true); });
+['rvFrom', 'rvTo'].forEach(function (id) { $(id).addEventListener('change', function () { REV.per = 'custom'; rvFilter(true); }); });
+$('rvPeriod').addEventListener('click', function (e) { var b = e.target.closest('[data-per]'); if (b) { REV.per = b.dataset.per; rvFilter(true); } });
 ['rvSort'].forEach(function (id) { $(id).addEventListener('change', function () { rvFilter(); }); });
 $('rvQ').addEventListener('input', function () { rvFilter(); });
 $('rvProdBack').addEventListener('click', function () { $('rvProd').value = ''; rvFilter(true); });
@@ -1771,11 +1798,13 @@ $('rvMore').addEventListener('click', function () { REV.shown += 30; rvListRende
 $('rvReset').addEventListener('click', function () { REV.star = 0; REV.topic = ''; REV.mood = ''; $('rvQ').value = ''; rvFilter(true); });
 $('v-reviews').addEventListener('click', function (e) {
   var b = e.target.closest('[data-mood],[data-star],[data-topic],[data-prod]'); if (!b) return;
-  if (b.dataset.mood != null) { REV.mood = b.dataset.mood; REV.star = 0; }
-  else if (b.dataset.star) { REV.star = REV.star === +b.dataset.star ? 0 : +b.dataset.star; REV.mood = ''; }
-  else if (b.dataset.topic) { var on = REV.topic === b.dataset.topic && REV.mood === b.dataset.tm; REV.topic = on ? '' : b.dataset.topic; REV.mood = on ? '' : b.dataset.tm; REV.star = 0; }
+  var top = b.closest('#rvMood') && $('rvListCard').getBoundingClientRect().top;
+  if (b.dataset.mood != null) { REV.mood = b.dataset.mood; REV.star = 0; REV.topic = ''; }
+  else if (b.dataset.star) REV.star = REV.star === +b.dataset.star ? 0 : +b.dataset.star;
+  else if (b.dataset.topic) { var on = REV.topic === b.dataset.topic && REV.tm === b.dataset.tm; REV.topic = on ? '' : b.dataset.topic; REV.tm = b.dataset.tm; REV.star = 0; }
   else $('rvProd').value = $('rvProd').value === b.dataset.prod ? 'g:' + rvGroup(b.dataset.prod) : b.dataset.prod;
   rvFilter(true);
+  if (top) window.scrollBy(0, $('rvListCard').getBoundingClientRect().top - top); // 목록에서 눌렀을 때 보던 자리 유지
 });
 
 /* 엑셀(.xlsx)·CSV 읽기: 외부 라이브러리 없이 브라우저 기능만 써요 */
