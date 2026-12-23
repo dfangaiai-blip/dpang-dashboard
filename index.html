@@ -591,13 +591,13 @@ button.rv-row:hover{background:#f7f8fa}.rv-row.on{background:var(--mint)}
   <div class="crumb">운영 데스크 › 서포터즈 › <b>마케팅 비용</b></div>
   <section class="hero"><div><div class="eb">dfang 운영 데스크</div><h1>서포터즈 마케팅 비용</h1><p>서포터즈 월예산 및 사용 비용 관리</p></div></section>
   <div id="costNotice"></div>
-  <div id="costLock" class="card lock" hidden><div class="lock-in"><svg class="ico"><use href="#i-lock"/></svg><h2>편집 코드를 넣은 사람만 볼 수 있어요</h2><p>대시보드 링크는 누구나 열 수 있어서, 비용 정보는 팀 편집 코드를 넣어야 보여요.</p><button type="button" class="btn pri" id="costUnlock">편집 코드 넣고 보기</button></div></div>
+  <div id="costLock" class="card lock" hidden><div class="lock-in"><svg class="ico"><use href="#i-lock"/></svg><h2>비밀번호를 다시 확인해 주세요</h2><p>새 탭에서 대시보드를 열고 첫 화면 비밀번호를 넣으면 바로 보여요. 여기서 편집 코드를 넣어도 볼 수 있어요.</p><button type="button" class="btn pri" id="costUnlock">편집 코드 넣고 보기</button></div></div>
   <div id="costMain" hidden>
     <section class="card pickcard"><div class="monthpick"><span class="lbl">월 선택</span><input type="month" id="costMonth" class="sel"><button type="button" class="btn sq" id="costPrev" aria-label="이전 달">‹</button><button type="button" class="btn" id="costThis">이번 달</button><button type="button" class="btn sq" id="costNext" aria-label="다음 달">›</button></div><span class="cal-count">월별 비용 · 원화(KRW)</span></section>
     <section class="kpis" id="costKpis"></section>
     <section class="card" style="margin-top:14px"><div class="card-h"><div><h2>월예산 설정</h2></div></div>
       <div class="budget"><label>월예산 (원)<input id="budgetIn" inputmode="numeric" placeholder="직접 입력"></label><button type="button" class="btn pri" id="budgetSave">저장</button></div>
-      <p class="budget-note">기수 시트의 금액 열과 비용 반영일을 기준으로 계산해요. 시트에 반영일 열이 없으면 기수 시작 달로 잡혀요. 행을 눌러 반영일이나 금액을 고칠 수 있어요.</p></section>
+      <p class="budget-note">기수 시트의 금액 열과 비용 반영일을 기준으로 계산해요. 시트에 반영일 열이 없으면 기수 시작 달로 잡혀요. 행을 눌러 반영일이나 금액을 고칠 수 있고, 고칠 때는 편집 코드를 물어봐요.</p></section>
     <section class="card" style="margin-top:14px">
       <div class="card-h"><div><h2>사용 비용 상세</h2></div>
         <div class="cal-acts"><a class="btn" id="costSheet" href="#" target="_blank" rel="noopener" hidden>관리 시트 ↗</a><button type="button" class="btn pri" id="costAdd">+ 추가 비용</button></div></div>
@@ -1513,7 +1513,10 @@ document.addEventListener('click', function (e) {
 window.addEventListener('beforeunload', function (e) { if (DOC.dirty) { e.preventDefault(); e.returnValue = ''; } });
 
 /* ---------- 마케팅 비용 ---------- */
-var COST = { data: null, loading: false, month: null };
+/* 보기는 첫 화면 비밀번호로(서버가 확인), 고치기는 편집 코드로 */
+var COST = { data: null, loading: false, month: null, denied: false };
+var costGas = function () { return !!(window.google && google.script && google.script.run); };
+function costEdit(go) { if (state.code || costGas()) go(); else askLogin(go); }
 function costHash(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h.toString(36); }
 function costCohortStart(name) {
   var c = ((state.data && state.data.cohorts) || []).filter(function (x) { return x.name === name; })[0];
@@ -1538,14 +1541,19 @@ function costRows() {
 }
 function costLoad() {
   if (COST.loading) return; COST.loading = true;
-  deskApi('costList', { code: state.code }).then(function (d) { COST.data = d; $('costNotice').innerHTML = ''; }, function (e) {
-    if (/편집 코드/.test(e.message)) { state.code = ''; try { sessionStorage.removeItem('spEdit'); } catch (x) {} }
-    $('costNotice').innerHTML = '<div class="notice' + (e.message === 'NO_SERVER' ? '' : ' err') + '">' + (e.message === 'NO_SERVER' ? '마케팅 비용은 <b>Apps Script 코드를 업데이트한 뒤</b> 볼 수 있어요. 기수 시트의 금액 열을 서버에서 읽어 와야 해서요.' : '비용을 불러오지 못했어요: ' + esc(e.message)) + '</div>';
-  }).then(function () { COST.loading = false; costRender(); });
+  $('costNotice').innerHTML = '<div class="notice">비용을 불러오는 중이에요. 잠시만 기다려 주세요.</div>';
+  /* 비밀번호로 보기(pass)가 없는 옛 Code.gs는 code만 확인해요. 그때는 첫 화면에서 넣은 비밀번호를 대신 보내요. */
+  deskApi('costList', { pass: PASS, code: state.code || deskPin() }).then(function (d) {
+    COST.loading = false; COST.data = d; COST.denied = false; $('costNotice').innerHTML = ''; costRender();
+  }, function (e) {
+    COST.loading = false;
+    if (/편집 코드|비밀번호/.test(e.message)) { authErr(e); COST.denied = true; $('costNotice').innerHTML = ''; costRender(); return; }
+    $('costNotice').innerHTML = '<div class="notice' + (e.message === 'NO_SERVER' ? '' : ' err') + '">' + (e.message === 'NO_SERVER' ? '비용을 불러오는 서버에 연결하지 못했어요. 잠시 뒤 새로고침해 주세요.' : '비용을 불러오지 못했어요: ' + esc(e.message)) + '</div>';
+  });
 }
 function costRender() {
-  if (window.__SNAPSHOT__) { $('costMain').hidden = true; $('costLock').hidden = true; $('costNotice').innerHTML = '<div class="notice">공유용 저장본에는 마케팅 비용이 들어 있지 않아요. 대시보드 링크에서 편집 코드를 넣고 확인해 주세요.</div>'; return; }
-  var locked = !state.code && !(window.google && google.script && google.script.run);
+  if (window.__SNAPSHOT__) { $('costMain').hidden = true; $('costLock').hidden = true; $('costNotice').innerHTML = '<div class="notice">공유용 저장본에는 마케팅 비용이 들어 있지 않아요. 대시보드 링크에서 확인해 주세요.</div>'; return; }
+  var locked = !COST.data && !costGas() && (COST.denied || !(PASS || state.code));
   $('costLock').hidden = !locked;
   if (locked) { $('costMain').hidden = true; return; }
   if (!COST.data) { $('costMain').hidden = true; costLoad(); return; }
@@ -1575,18 +1583,19 @@ function costRender() {
     }).join('') || '<tr><td colspan="5" class="sub" style="padding:18px 12px">해당 월에 등록된 서포터즈 비용이 없어요.</td></tr>') +
     '</tbody><tfoot><tr><td colspan="4">등록 비용 합계</td><td class="amt">' + won(used) + '</td></tr></tfoot></table>';
 }
-$('costUnlock').addEventListener('click', function () { askLogin(function () { COST.data = null; costRender(); }); });
+$('costUnlock').addEventListener('click', function () { askLogin(function () { COST.data = null; COST.denied = false; costRender(); }); });
 $('costMonth').addEventListener('change', function () { if (this.value) { COST.month = this.value; costRender(); } });
 function costShift(n) { var p = COST.month.split('-'), d = new Date(+p[0], +p[1] - 1 + n, 1); COST.month = ymdOf(d).slice(0, 7); costRender(); }
 $('costPrev').addEventListener('click', function () { costShift(-1); });
 $('costNext').addEventListener('click', function () { costShift(1); });
 $('costThis').addEventListener('click', function () { COST.month = ymdOf(kstToday()).slice(0, 7); costRender(); });
-$('budgetSave').addEventListener('click', function () {
-  var b = this; b.disabled = true;
+$('budgetSave').addEventListener('click', function () { costEdit(budgetSend); });
+function budgetSend() {
+  var b = $('budgetSave'); b.disabled = true;
   deskApi('budgetSave', { code: state.code, editor: state.editor, month: COST.month, budget: $('budgetIn').value }).then(function (row) {
     b.disabled = false; COST.data.budgets = COST.data.budgets.filter(function (x) { return x.month !== row.month; }).concat([row]); costRender(); toast(COST.month + ' 월예산을 저장했어요');
-  }, function (er) { b.disabled = false; toast(er.message); });
-});
+  }, function (er) { b.disabled = false; authErr(er); toast(er.message); });
+}
 var costEditing = null;
 function costNames(cohort) { var c = COST.data.cohorts.filter(function (x) { return x.name === cohort; })[0]; return c ? (c.base || []).map(function (b) { return b.name; }) : []; }
 function costFillNames(cohort, sel) { $('kfName').innerHTML = costNames(cohort).map(function (n) { return '<option' + (n === sel ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') || '<option value="">명단 없음</option>'; }
@@ -1606,8 +1615,8 @@ function costOpen(r) {
   $('kfDel').hidden = !(r && (!base || r.edited)); $('kfDel').textContent = base ? '시트 값으로 되돌리기' : '삭제';
   $('kfErr').textContent = ''; $('costBg').hidden = false; (base ? $('kfDate') : $('kfItem')).focus();
 }
-$('costAdd').addEventListener('click', function () { costOpen(null); });
-$('costBody').addEventListener('click', function (e) { var tr = e.target.closest('[data-cost]'); if (!tr) return; costOpen(costRows().filter(function (r) { return r.id === tr.dataset.cost; })[0]); });
+$('costAdd').addEventListener('click', function () { costEdit(function () { costOpen(null); }); });
+$('costBody').addEventListener('click', function (e) { var tr = e.target.closest('[data-cost]'); if (!tr) return; costEdit(function () { costOpen(costRows().filter(function (r) { return r.id === tr.dataset.cost; })[0]); }); });
 $('kfCancel').addEventListener('click', function () { $('costBg').hidden = true; });
 $('costBg').addEventListener('click', function (e) { if (e.target === this) this.hidden = true; });
 $('costForm').addEventListener('submit', function (e) {
@@ -1622,14 +1631,14 @@ $('costForm').addEventListener('submit', function (e) {
   deskApi('costSave', { code: state.code, editor: state.editor, item: it }).then(function (row) {
     $('kfSave').disabled = false; COST.data.extras = COST.data.extras.filter(function (x) { return x.id !== row.id; }).concat([row]);
     $('costBg').hidden = true; COST.month = row.date.slice(0, 7); costRender(); toast('저장했어요');
-  }, function (er) { $('kfSave').disabled = false; $('kfErr').textContent = er.message; });
+  }, function (er) { $('kfSave').disabled = false; authErr(er); $('kfErr').textContent = er.message; });
 });
 $('kfDel').addEventListener('click', function () {
   var r = costEditing; if (!r) return;
   $('kfDel').disabled = true;
   deskApi('costDelete', { code: state.code, editor: state.editor, id: r.id }).then(function () {
     $('kfDel').disabled = false; COST.data.extras = COST.data.extras.filter(function (x) { return x.id !== r.id; }); $('costBg').hidden = true; costRender(); toast(r.base ? '시트 값으로 되돌렸어요' : '삭제했어요');
-  }, function (er) { $('kfDel').disabled = false; $('kfErr').textContent = er.message; });
+  }, function (er) { $('kfDel').disabled = false; authErr(er); $('kfErr').textContent = er.message; });
 });
 
 /* ---------- 스마트스토어 리뷰 ---------- */
@@ -1898,6 +1907,7 @@ function saveSnapshot() {
     var fr = root.querySelector('#infFrame'); if (fr) fr.removeAttribute('src');
     root.querySelectorAll('.ext-view iframe').forEach(function (n) { n.removeAttribute('src'); });
     root.querySelector('#v-gate').hidden = true; root.querySelector('#adsBox').textContent = ''; /* 광고 실적은 공유 파일에 절대 넣지 않아요 */
+    ['costNotice', 'costKpis', 'costBody', 'kfName', 'kfMeta'].forEach(function (id) { root.querySelector('#' + id).textContent = ''; }); root.querySelector('#costMain').hidden = true; /* 마케팅 비용도 넣지 않아요 */
     var ct = root.querySelector('#connText'); if (ct) ct.textContent = '저장본 · ' + fmtTime(now.toISOString()) + ' 기준';
     var safe = function (o) { return JSON.stringify(o).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029'); };
     var inj = document.createElement('script');
@@ -1927,9 +1937,10 @@ var VIEWS = { progress: '서포터즈 진행현황', messages: '서포터즈 안
    대시보드를 처음 열 때 한 번만 넣으면 광고 · MD · 나머지 메뉴를 다시 묻지 않고 봐요. 새로고침해도 같은 탭에서는 다시 묻지 않아요.
    첫 화면 비밀번호는 Apps Script(Code.gs의 DESK_PIN)에서 정하고, 맞으면 서버가 광고 · MD를 여는 공유 비밀번호를 돌려줘요.
    여기에는 어떤 비밀번호도 적어 두지 않아요. Code.gs가 아직 옛 버전이면 공유 비밀번호로 열어요.
-   주의: 광고와 MD는 비밀번호가 없으면 데이터가 오지 않지만, 서포터즈 · 인플루언서 등은 화면만 가려요(데이터 주소는 공개). */
-var ADS_URL = 'https://dfang-ads.pages.dev/', MD_ORIGIN = 'https://dfang-md-daily.pages.dev', PASS_KEY = 'dfangDeskPass';
-function keepPass(v) { try { if (v) sessionStorage.setItem(PASS_KEY, v); else sessionStorage.removeItem(PASS_KEY); } catch (e) {} }
+   주의: 광고와 MD는 비밀번호가 없으면 데이터가 오지 않지만, 서포터즈 · 인플루언서 등은 화면만 가려요(데이터 주소는 공개). 마케팅 비용은 서버가 비밀번호를 확인해요. */
+var ADS_URL = 'https://dfang-ads.pages.dev/', MD_ORIGIN = 'https://dfang-md-daily.pages.dev', PASS_KEY = 'dfangDeskPass', PIN_KEY = 'dfangDeskPin';
+function keepPass(v) { try { if (v) sessionStorage.setItem(PASS_KEY, v); else { sessionStorage.removeItem(PASS_KEY); sessionStorage.removeItem(PIN_KEY); } } catch (e) {} }
+function deskPin() { try { return sessionStorage.getItem(PIN_KEY) || ''; } catch (e) { return ''; } }
 var IS_SNAP = !!window.__SNAPSHOT__; /* 공유용 저장본은 잠그지 않아요 */
 var PASS = IS_SNAP ? '' : (function () { try { return sessionStorage.getItem(PASS_KEY) || ''; } catch (e) { return ''; } })();
 var LOCKED = !IS_SNAP && !PASS, booted = false;
@@ -1949,7 +1960,7 @@ function drawGate() {
 function unlock(v) {
   if (PIN.busy || ADS.busy) return;
   PIN.busy = true; PIN.msg = ''; ADS.msg = '';
-  deskApi('deskOpen', { pin: v }).then(function (d) { if (!d || !d.pass) throw Error('비밀번호가 맞지 않아요.'); PASS = d.pass; keepPass(PASS); LOCKED = false; },
+  deskApi('deskOpen', { pin: v }).then(function (d) { if (!d || !d.pass) throw Error('비밀번호가 맞지 않아요.'); PASS = d.pass; keepPass(PASS); try { sessionStorage.setItem(PIN_KEY, v); } catch (e) {} LOCKED = false; },
     function (e) { if (e.message !== 'NO_SERVER') throw e; PASS = v; openAds(); /* 옛 서버: 공유 비밀번호를 광고 서버에서 확인 */ })
     .catch(function (e) { PIN.msg = e.message; }).then(function () { PIN.busy = false; showView(); if (LOCKED && !ADS.busy) $('gateIn').focus(); });
   drawGate();
